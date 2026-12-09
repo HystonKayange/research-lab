@@ -80,6 +80,10 @@ jobs:
           fi
       - name: Test publication summaries
         run: /tmp/publication-venv/bin/python -m unittest discover -s tests -p test_publication_snapshot.py
+      - name: Verify the v0.3 paper tables against frozen artifacts
+        run: |
+          /tmp/publication-venv/bin/python scripts/publication/build_paper_v0_3_supplement.py
+          /tmp/publication-venv/bin/python scripts/publication/check_paper_v0_3.py
       - name: Verify committed presentation artifacts
         run: /tmp/publication-venv/bin/python scripts/publication/check_publication_release.py
       - name: Rebuild from stored reports only

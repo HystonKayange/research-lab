@@ -38,7 +38,7 @@
     "scripts/publication/build_paper_pdf.py": "85721304c0996a655a1ab55063c82dc49825cb158afe579249a9f79aa1bc3f93",
     "scripts/publication/check_publication_release.py": "9340b507817ab9bafcdf08e6ec86abdb04c3ebe5b65a0e56fbf3022896e05d15",
     "tests/test_publication_snapshot.py": "fe506ae780cf547d7aba67cdef6003629ad2876af653ba8f729eba0f2352df72",
-    ".github/workflows/repository-security.yml": "bf978b0c1f6c64d06db1957f439692647c3db0899ac6cc180ebd8514f5f8d9e8",
+    ".github/workflows/repository-security.yml": "88c1f9f9cf9dfab6ac1d60b26c160d81f00b98cb0c2944ade30e52669a1743a0",
     "data/reports/figures/paper_v0_2/f1_candidate_availability.png": "4b81b1a7a901d2a9639a27e0f7056084da69b25929cb19fe49fc75c085bbd25b",
     "data/reports/figures/paper_v0_2/f1_candidate_availability.svg": "5c8356c66df34759f3875c1b63881563852a1565090f40a4f41135b8ba272f92",
     "data/reports/figures/paper_v0_2/f2_oracle_changes.png": "7550da4075cdbb4a4ac41e6a137d621cf2015ab1405802387d28302b2ad60f57",
