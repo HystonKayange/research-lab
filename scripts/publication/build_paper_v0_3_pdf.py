@@ -34,12 +34,12 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-V03 = ROOT / "docs/research/papers/v0_3"
+V03 = ROOT / "docs/research/papers/v0_5"
 FIGURES = ROOT / "data/reports/figures/paper_v0_2"
 
 VERSIONS = {
-    "author": V03 / "unigram_undersegments_chichewa_v0_3.tex",
-    "anonymous": V03 / "anonymous/unigram_undersegments_chichewa_v0_3_anon.tex",
+    "author": V03 / "unigram_undersegments_chichewa_v0_5.tex",
+    "anonymous": V03 / "anonymous/unigram_undersegments_chichewa_v0_5_anon.tex",
 }
 STYLE_FILES = ("acl.sty", "acl_natbib.bst")
 
@@ -67,7 +67,7 @@ def build(name: str, source: Path, styles: Path, max_pages: int) -> dict:
         work = Path(td)
         for style in STYLE_FILES:
             shutil.copy2(styles / style, work / style)
-        shutil.copy2(source.parent / "references_v0_3.bib", work / "references_v0_3.bib")
+        shutil.copy2(source.parent / "references_v0_5.bib", work / "references_v0_5.bib")
 
         figures = work / "data/reports/figures/paper_v0_2"
         figures.mkdir(parents=True)
@@ -101,6 +101,23 @@ def build(name: str, source: Path, styles: Path, max_pages: int) -> dict:
         )
         overfull = re.findall(r"Overfull \\hbox", final_log)
 
+        # ACL counts only the numbered body toward the page limit: Limitations,
+        # Ethics and References are excluded. Checking total pages would reject a
+        # compliant paper whose bibliography happens to be long.
+        content_pages = None
+        if shutil.which("pdftotext"):
+            for page in range(1, 31):
+                out = subprocess.run(
+                    ["pdftotext", "-f", str(page), "-l", str(page), str(pdf), "-"],
+                    capture_output=True,
+                    text=True,
+                ).stdout
+                if not out.strip():
+                    break
+                if re.search(r"^(Limitations|References)\s*$", out, flags=re.M):
+                    content_pages = page
+                    break
+
         pages = 0
         if shutil.which("pdfinfo"):
             info = subprocess.run(
@@ -116,8 +133,12 @@ def build(name: str, source: Path, styles: Path, max_pages: int) -> dict:
             problems.append(f"{len(undefined)} undefined reference(s)/citation(s)")
         if overfull:
             problems.append(f"{len(overfull)} overfull hbox(es)")
-        if pages and pages > max_pages:
-            problems.append(f"{pages} pages exceeds the {max_pages}-page limit")
+        counted = content_pages or pages
+        if counted and counted > max_pages:
+            problems.append(
+                f"{counted} content pages exceeds the {max_pages}-page limit "
+                f"(total with references: {pages})"
+            )
         if problems:
             raise SystemExit(f"{name}: " + "; ".join(problems))
 
@@ -126,7 +147,8 @@ def build(name: str, source: Path, styles: Path, max_pages: int) -> dict:
         return {
             "version": name,
             "pdf": str(destination.relative_to(ROOT)),
-            "pages": pages,
+            "content_pages_counted_toward_limit": content_pages,
+            "total_pages_including_references": pages,
             "latex_errors": 0,
             "undefined_references": 0,
             "overfull_boxes": 0,

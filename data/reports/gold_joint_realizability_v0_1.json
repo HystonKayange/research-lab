@@ -1,0 +1,130 @@
+{
+  "schema_version": "gold_joint_realizability_v0_1",
+  "analysis_type": "exploratory_post_hoc_not_registered",
+  "scope": "Development items and the frozen train-derived Unigram model only. No holdout, no LM test split, no training, no re-selection.",
+  "input_files": {
+    "gold": "data/research/morphology_benchmark_v0.2/development/annotations/annotator_a_level_b_adjudicated_v0_2.jsonl",
+    "unigram_model": "data/tokenizers/chichewa_corpus_v0.1/baselines_v0.1/unigram/vocab_8000/model.model"
+  },
+  "input_sha256": {
+    "gold": "73b948d782b6e979814de051ffad315ca282cbff5fc7f8c5de15b0c864852f67",
+    "unigram_model": "230646c68ff9212ddbe35f01f688db43bba63cadb32d96f820b85cab572414be"
+  },
+  "n_items": 162,
+  "vocabulary_representability": {
+    "complete_gold_pieces_in_vocabulary": 23,
+    "of": 162,
+    "fraction": 0.1419753086419753,
+    "items_not_representable": 139,
+    "examples": [
+      {
+        "item_id": "morph_dev_0001",
+        "surface": "Analigawa",
+        "gold": "A+na+li+gaw+a",
+        "pieces_absent_from_vocabulary": [
+          "gaw"
+        ]
+      },
+      {
+        "item_id": "morph_dev_0002",
+        "surface": "imafunsidwa",
+        "gold": "i+ma+funs+idw+a",
+        "pieces_absent_from_vocabulary": [
+          "funs",
+          "idw"
+        ]
+      },
+      {
+        "item_id": "morph_dev_0003",
+        "surface": "nditenga",
+        "gold": "ndi+teng+a",
+        "pieces_absent_from_vocabulary": [
+          "teng"
+        ]
+      },
+      {
+        "item_id": "morph_dev_0004",
+        "surface": "Ugone",
+        "gold": "U+gon+e",
+        "pieces_absent_from_vocabulary": [
+          "gon"
+        ]
+      },
+      {
+        "item_id": "morph_dev_0005",
+        "surface": "ndikuwunikanso",
+        "gold": "ndi+ku+wunik+a+nso",
+        "pieces_absent_from_vocabulary": [
+          "wunik"
+        ]
+      },
+      {
+        "item_id": "morph_dev_0006",
+        "surface": "azigonekedwa",
+        "gold": "a+zi+gonek+edw+a",
+        "pieces_absent_from_vocabulary": [
+          "gonek",
+          "edw"
+        ]
+      },
+      {
+        "item_id": "morph_dev_0007",
+        "surface": "Tikukudalitsani",
+        "gold": "Ti+ku+ku+dalits+a+ni",
+        "pieces_absent_from_vocabulary": [
+          "dalits"
+        ]
+      },
+      {
+        "item_id": "morph_dev_0008",
+        "surface": "imanenedwa",
+        "gold": "i+ma+nen+edw+a",
+        "pieces_absent_from_vocabulary": [
+          "nen",
+          "edw"
+        ]
+      }
+    ],
+    "note": "Counts items whose gold pieces are all vocabulary entries, so the analysis can be expressed in morphological units rather than reassembled from characters."
+  },
+  "joint_realizability_by_depth": [
+    {
+      "nbest_size": 16,
+      "complete_gold_realised": 22,
+      "of": 162,
+      "fraction": 0.13580246913580246
+    },
+    {
+      "nbest_size": 32,
+      "complete_gold_realised": 23,
+      "of": 162,
+      "fraction": 0.1419753086419753
+    },
+    {
+      "nbest_size": 64,
+      "complete_gold_realised": 23,
+      "of": 162,
+      "fraction": 0.1419753086419753
+    },
+    {
+      "nbest_size": 128,
+      "complete_gold_realised": 23,
+      "of": 162,
+      "fraction": 0.1419753086419753
+    },
+    {
+      "nbest_size": 256,
+      "complete_gold_realised": 23,
+      "of": 162,
+      "fraction": 0.1419753086419753
+    },
+    {
+      "nbest_size": 512,
+      "complete_gold_realised": 23,
+      "of": 162,
+      "fraction": 0.1419753086419753
+    }
+  ],
+  "interpretation": "Individual gold boundaries are all reachable, but the complete gold boundary set is realised by a single candidate for only 23 of 162 items, and widening the n-best list from 16 to 512 gains 1. The curve plateaus at essentially the number of items whose gold pieces exist in the vocabulary. Search depth governs whether an individual boundary can be placed; the vocabulary governs whether the whole analysis can be expressed. These are different limits, and only the first is relieved by looking further down the list.",
+  "not_a_claim": "Realising the gold boundary set is not the same as segmenting into gold morphemes: a character-level path can carry the right cuts without representing any morpheme as a unit. Nor does realisability imply a selector would choose that path. No claim is made here about linguistic quality, for which this project has no independent utility function."
+}

@@ -51,6 +51,7 @@
   },
   "worked_examples": {
     "selection_rule": "Items are partitioned by the relationship between the Unigram top-1 path, the stored F1-selected oracle path, and gold. Within each partition the two longest surfaces are taken, ties broken by item id. No item was chosen by inspection.",
+    "introduced_versus_retained": "A non-gold boundary in the oracle path is *introduced* only if it is absent from the Unigram top-1. Otherwise it is inherited. The paper's count of paths that add a non-gold boundary refers to introductions.",
     "paths_compared": [
       "unigram (stored top-1)",
       "f1_oracle (stored gold-selected path, not a deployable method)"
@@ -58,7 +59,8 @@
     "bpe_unavailable": "BPE per-item predictions were not stored, so BPE cannot appear in these examples. Its aggregate scores remain in the main tables.",
     "counts": {
       "oracle_recovers_all_gold": 10,
-      "oracle_improves_but_adds_non_gold": 45,
+      "oracle_introduces_non_gold": 28,
+      "oracle_retains_inherited_non_gold": 17,
       "both_miss_gold": 77
     },
     "examples": {
@@ -93,6 +95,12 @@
           ],
           "gold_missed_by_oracle": [],
           "non_gold_added_by_oracle": [],
+          "added_by_oracle": [
+            3,
+            16
+          ],
+          "non_gold_introduced_by_oracle": [],
+          "non_gold_inherited_from_unigram": [],
           "selected_by": "Unigram misses at least one gold boundary; the oracle path recovers every gold boundary and adds none that are non-gold."
         },
         {
@@ -122,10 +130,107 @@
           ],
           "gold_missed_by_oracle": [],
           "non_gold_added_by_oracle": [],
+          "added_by_oracle": [
+            3
+          ],
+          "non_gold_introduced_by_oracle": [],
+          "non_gold_inherited_from_unigram": [],
           "selected_by": "Unigram misses at least one gold boundary; the oracle path recovers every gold boundary and adds none that are non-gold."
         }
       ],
-      "oracle_improves_but_adds_non_gold": [
+      "oracle_introduces_non_gold": [
+        {
+          "item_id": "morph_dev_0042",
+          "surface": "wolonjezedwa",
+          "gold": [
+            "wo",
+            "lonjez",
+            "edw",
+            "a"
+          ],
+          "unigram": [
+            "wo",
+            "lonjezedwa"
+          ],
+          "f1_oracle": [
+            "wo",
+            "lo",
+            "nje",
+            "z",
+            "edwa"
+          ],
+          "unigram_strict_f1": 0.5,
+          "oracle_strict_f1": 0.5714285714285714,
+          "gold_missed_by_unigram": [
+            8,
+            11
+          ],
+          "gold_missed_by_oracle": [
+            11
+          ],
+          "non_gold_added_by_oracle": [
+            4,
+            7
+          ],
+          "added_by_oracle": [
+            4,
+            7,
+            8
+          ],
+          "non_gold_introduced_by_oracle": [
+            4,
+            7
+          ],
+          "non_gold_inherited_from_unigram": [],
+          "selected_by": "The oracle path scores higher than Unigram while *introducing* at least one boundary absent from gold. These are the cases the snapshot counts as adding a non-gold boundary."
+        },
+        {
+          "item_id": "morph_dev_0186",
+          "surface": "sichidzikuza",
+          "gold": [
+            "si",
+            "chi",
+            "dzi",
+            "kuz",
+            "a"
+          ],
+          "unigram": [
+            "sichi",
+            "dzikuza"
+          ],
+          "f1_oracle": [
+            "si",
+            "chi",
+            "dzi",
+            "ku",
+            "za"
+          ],
+          "unigram_strict_f1": 0.4,
+          "oracle_strict_f1": 0.75,
+          "gold_missed_by_unigram": [
+            2,
+            8,
+            11
+          ],
+          "gold_missed_by_oracle": [
+            11
+          ],
+          "non_gold_added_by_oracle": [
+            10
+          ],
+          "added_by_oracle": [
+            2,
+            8,
+            10
+          ],
+          "non_gold_introduced_by_oracle": [
+            10
+          ],
+          "non_gold_inherited_from_unigram": [],
+          "selected_by": "The oracle path scores higher than Unigram while *introducing* at least one boundary absent from gold. These are the cases the snapshot counts as adding a non-gold boundary."
+        }
+      ],
+      "oracle_retains_inherited_non_gold": [
         {
           "item_id": "morph_dev_0197",
           "surface": "Anawapitikitsabe",
@@ -170,7 +275,16 @@
             9,
             11
           ],
-          "selected_by": "The oracle path scores higher than Unigram while introducing at least one boundary absent from gold."
+          "added_by_oracle": [
+            1
+          ],
+          "non_gold_introduced_by_oracle": [],
+          "non_gold_inherited_from_unigram": [
+            7,
+            9,
+            11
+          ],
+          "selected_by": "The oracle path scores higher than Unigram and still contains boundaries absent from gold, but every one was already in the Unigram top-1: they are retained, not introduced."
         },
         {
           "item_id": "morph_dev_0108",
@@ -210,7 +324,15 @@
             6,
             8
           ],
-          "selected_by": "The oracle path scores higher than Unigram while introducing at least one boundary absent from gold."
+          "added_by_oracle": [
+            1
+          ],
+          "non_gold_introduced_by_oracle": [],
+          "non_gold_inherited_from_unigram": [
+            6,
+            8
+          ],
+          "selected_by": "The oracle path scores higher than Unigram and still contains boundaries absent from gold, but every one was already in the Unigram top-1: they are retained, not introduced."
         }
       ],
       "both_miss_gold": [
@@ -251,6 +373,12 @@
             14
           ],
           "non_gold_added_by_oracle": [],
+          "added_by_oracle": [
+            2,
+            7
+          ],
+          "non_gold_introduced_by_oracle": [],
+          "non_gold_inherited_from_unigram": [],
           "selected_by": "Both the Unigram path and the oracle path miss at least one gold boundary, so the miss is not merely a selection failure."
         },
         {
@@ -284,6 +412,11 @@
             14
           ],
           "non_gold_added_by_oracle": [],
+          "added_by_oracle": [
+            2
+          ],
+          "non_gold_introduced_by_oracle": [],
+          "non_gold_inherited_from_unigram": [],
           "selected_by": "Both the Unigram path and the oracle path miss at least one gold boundary, so the miss is not merely a selection failure."
         }
       ]

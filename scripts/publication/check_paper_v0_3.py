@@ -34,6 +34,9 @@ BIB = ROOT / "docs/research/papers/v0_3/references_v0_3.bib"
 SNAPSHOT = ROOT / "data/reports/publication_snapshot_v0_2.json"
 SUPPLEMENT = ROOT / "data/reports/paper_v0_3_supplement.json"
 AUDIT = ROOT / "data/reports/morphology_evaluator_audit_v0_1.json"
+BPE_RECON = ROOT / "data/reports/bpe_strict_reconstruction_v0_1.json"
+DEPTH = ROOT / "data/reports/boundary_availability_depth_v0_1.json"
+JOINT = ROOT / "data/reports/gold_joint_realizability_v0_1.json"
 GOLD_SHA = "73b948d782b6e979814de051ffad315ca282cbff5fc7f8c5de15b0c864852f67"
 
 PRIMARY = "parameter_matched_x_fixed_characters"
@@ -274,6 +277,111 @@ def check_examples(supp: dict) -> list[str]:
     return checked
 
 
+def check_bpe_reconstruction(rows: dict[str, list[list[str]]]) -> list[str]:
+    """If the paper prints a strict BPE row, it must match the reconstruction."""
+    if not BPE_RECON.is_file():
+        return []
+    label = [k for k in rows if k.startswith("BPE-8000")]
+    if not label or len(rows[label[0]]) < 2:
+        return []  # v0.3 has no strict BPE row
+    recon = json.loads(BPE_RECON.read_text(encoding="utf-8"))
+    require(
+        recon["control"]["passed"] is True,
+        "BPE reconstruction control did not pass; its row must not be printed",
+    )
+    macro = recon["bpe_8000_strict"]["macro"]
+    wanted = [
+        macro["boundary_precision"],
+        macro["boundary_recall"],
+        macro["boundary_f1"],
+        recon["bpe_8000_strict"]["exact_match"]["rate"],
+    ]
+    row = rows[label[0]][1]
+    for cell, value in zip(row[:4], wanted):
+        require(
+            approx(cell, value, 4),
+            f"BPE strict: printed {cell!r}, reconstruction {value:.4f}",
+        )
+    body = " ".join(PAPER.read_text(encoding="utf-8").split())
+    require(
+        "reconstructed" in body.lower(),
+        "a strict BPE row must be labelled as reconstructed, not retrieved",
+    )
+    return ["bpe/strict_reconstruction"]
+
+
+def check_depth_table(rows: dict[str, list[list[str]]]) -> list[str]:
+    """If the paper prints the n-best depth curve, it must match the artifact."""
+    if not DEPTH.is_file():
+        return []
+    depth = json.loads(DEPTH.read_text(encoding="utf-8"))
+    curve = {c["nbest_size"]: c for c in depth["recovery_by_nbest_size"]}
+    checked = []
+    for size, record in curve.items():
+        label = [
+            k for k in rows
+            if k.split() and k.split()[0] == str(size)
+            and rows[k] and rows[k][0] and "/" in rows[k][0][0]
+        ]
+        if not label:
+            continue
+        printed = rows[label[0]][0][0].replace(" ", "")
+        expected = f"{record['recovered']}/{record['of']}"
+        require(
+            printed == expected,
+            f"depth table n={size}: printed {printed!r}, artifact {expected!r}",
+        )
+        checked.append(f"depth/n{size}")
+    if checked:
+        body = " ".join(PAPER.read_text(encoding="utf-8").split())
+        require(
+            depth["vocabulary_reachability"]["offsets_unreachable_under_the_vocabulary"] == 0,
+            "artifact now reports unreachable offsets; the paper's claim is stale",
+        )
+        require(
+            "exploratory" in body.lower(),
+            "the depth analysis must be labelled exploratory",
+        )
+        for stale in ("unavailable at any rank", "partial vocabulary problem"):
+            require(
+                stale not in body.lower(),
+                f"paper repeats a withdrawn claim: {stale!r}",
+            )
+    return checked
+
+
+def check_joint_table() -> list[str]:
+    """If the paper reports joint realizability, it must match the artifact."""
+    if not JOINT.is_file():
+        return []
+    body = " ".join(PAPER.read_text(encoding="utf-8").split())
+    joint = json.loads(JOINT.read_text(encoding="utf-8"))
+    rep = joint["vocabulary_representability"]
+    curve = {c["nbest_size"]: c["complete_gold_realised"] for c in joint["joint_realizability_by_depth"]}
+    n = joint["n_items"]
+    if f"{curve[16]} / {n}" not in body and f"{curve[16]} of {n}" not in body:
+        return []  # the paper does not report this analysis
+    checked = []
+    for size in (16, 32, 512):
+        printed = f"{curve[size]} / {n}"
+        require(
+            printed in body or f"{curve[size]} of {n}" in body,
+            f"joint table n={size}: paper does not show {printed}",
+        )
+        checked.append(f"joint/n{size}")
+    require(
+        f"{rep['complete_gold_pieces_in_vocabulary']} / {n}" in body
+        or f"{rep['complete_gold_pieces_in_vocabulary']} of {n}" in body,
+        "paper must report how many gold segmentations the vocabulary can express",
+    )
+    require(
+        "exploratory" in body.lower(),
+        "the joint analysis must be labelled exploratory",
+    )
+    checked.append("joint/vocabulary_representability")
+    return checked
+
+
 def check_citations() -> list[str]:
     tex = PAPER.read_text(encoding="utf-8")
     bib = BIB.read_text(encoding="utf-8")
@@ -359,6 +467,9 @@ def main(argv: list[str] | None = None) -> int:
     checked += check_lm(rows, snap, supp)
     checked += check_availability(rows, snap)
     checked += check_examples(supp)
+    checked += check_bpe_reconstruction(rows)
+    checked += check_depth_table(rows)
+    checked += check_joint_table()
     checked += check_citations()
     checked += check_provenance()
 
