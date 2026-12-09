@@ -1,0 +1,186 @@
+{
+  "schema_version": "bpe_strict_reconstruction_v0_1",
+  "analysis_type": "post_hoc_reconstruction_not_a_registered_result",
+  "scope": "Development surfaces re-encoded with the frozen BPE model and scored under strict-internal-boundary-v0.1. No holdout, no LM test split, no training, no candidate reselection, no registered value changed.",
+  "input_files": {
+    "gold": "data/research/morphology_benchmark_v0.2/development/annotations/annotator_a_level_b_adjudicated_v0_2.jsonl",
+    "stored_items": "data/reports/morphology_evaluator_audit_v0_1_items.csv",
+    "phase_c": "data/reports/phase_c_morphology_v0_2_results.json",
+    "bpe_model": "data/tokenizers/chichewa_corpus_v0.1/baselines_v0.1/bpe/vocab_8000/model.model",
+    "unigram_model": "data/tokenizers/chichewa_corpus_v0.1/baselines_v0.1/unigram/vocab_8000/model.model"
+  },
+  "input_sha256": {
+    "gold": "73b948d782b6e979814de051ffad315ca282cbff5fc7f8c5de15b0c864852f67",
+    "stored_items": "6f5a5c110d55456223bb7392a911133e1b03768de80763331d14d3e723888d23",
+    "phase_c": "d0d22cfa29ae92c73a08133794d8a6d7d507529522641de7c823b9fa81ac14eb",
+    "bpe_model": "0ecaec484ce0ee162dcd1d248dfecc4b93adc4615a441b60129eeb4fe8673f34",
+    "unigram_model": "230646c68ff9212ddbe35f01f688db43bba63cadb32d96f820b85cab572414be"
+  },
+  "control": {
+    "description": "The same procedure applied to Unigram must reproduce the stored per-item paths exactly, or BPE numbers are not emitted.",
+    "stored_items_compared": 162,
+    "exact_reproduction": 162,
+    "passed": true
+  },
+  "registered_agreement": {
+    "description": "Reconstruction scored under the registered scorer's conditional denominators, compared against the frozen Phase-C aggregate. Close agreement indicates the reconstruction reproduces the registered experiment rather than a merely plausible encoding.",
+    "per_metric": {
+      "boundary_precision": {
+        "registered": 0.7015250544662309,
+        "reconstructed_legacy_rules": 0.706140350877193,
+        "abs_difference": 0.004615296410962033
+      },
+      "boundary_recall": {
+        "registered": 0.37635416666666666,
+        "reconstructed_legacy_rules": 0.37635416666666666,
+        "abs_difference": 0.0
+      },
+      "boundary_f1": {
+        "registered": 0.46217807211184697,
+        "reconstructed_legacy_rules": 0.46217807211184697,
+        "abs_difference": 0.0
+      },
+      "exact_match_rate": {
+        "registered": 0.05555555555555555,
+        "reconstructed_legacy_rules": 0.06172839506172839,
+        "abs_difference": 0.006172839506172839
+      }
+    },
+    "max_abs_difference": 0.006172839506172839,
+    "reconciliation": {
+      "registered_integrity_empty_piece_items": [
+        "morph_dev_0161"
+      ],
+      "items": [
+        {
+          "item_id": "morph_dev_0161",
+          "surface": "fupi",
+          "gold": [
+            "fupi"
+          ],
+          "reconstructed_with_empty": [
+            "",
+            "fupi"
+          ],
+          "reconstructed_without_empty": [
+            "fupi"
+          ],
+          "n_empty_pieces": 1
+        }
+      ],
+      "exact_match_items_differ_by": 1,
+      "f1_and_recall_agree_exactly": true,
+      "explanation": "The registered scorer retained the empty normalized piece, which spoils exact match and adds a predicted-boundary denominator, lowering precision. It adds no boundary that gold contains, so recall and F1 are unaffected -- which is what the comparison shows. The residual disagreement is therefore this one disclosed artifact, not a different encoding."
+    }
+  },
+  "bpe_8000_strict": {
+    "evaluator_id": "strict-internal-boundary-v0.1",
+    "n_items": 162,
+    "metric_item_denominators": {
+      "boundary_precision": 162,
+      "boundary_recall": 162,
+      "boundary_f1": 162,
+      "boundary_jaccard": 162
+    },
+    "macro": {
+      "boundary_precision": 0.668724279835391,
+      "boundary_recall": 0.377880658436214,
+      "boundary_f1": 0.43696844993141293,
+      "boundary_jaccard": 0.31860670194003526
+    },
+    "micro": {
+      "tp": 163,
+      "fp": 100,
+      "fn": 326,
+      "boundary_precision": 0.6197718631178707,
+      "boundary_recall": 0.3333333333333333,
+      "boundary_f1": 0.43351063829787234,
+      "boundary_jaccard": 0.2767402376910017
+    },
+    "exact_match": {
+      "count": 10,
+      "denominator": 162,
+      "rate": 0.06172839506172839
+    },
+    "normalization": {
+      "items_with_empty_prediction_pieces": 1,
+      "empty_prediction_pieces_removed": 1,
+      "canonical_exact_differs_from_input_exact": 1
+    },
+    "strata": {
+      "gold_segmented": {
+        "n_items": 160,
+        "metric_item_denominators": {
+          "boundary_precision": 160,
+          "boundary_recall": 160,
+          "boundary_f1": 160,
+          "boundary_jaccard": 160
+        },
+        "macro": {
+          "boundary_precision": 0.6708333333333333,
+          "boundary_recall": 0.37635416666666666,
+          "boundary_f1": 0.43618055555555557,
+          "boundary_jaccard": 0.3163392857142857
+        },
+        "micro": {
+          "tp": 163,
+          "fp": 98,
+          "fn": 326,
+          "boundary_precision": 0.6245210727969349,
+          "boundary_recall": 0.3333333333333333,
+          "boundary_f1": 0.43466666666666665,
+          "boundary_jaccard": 0.2776831345826235
+        },
+        "exact_match": {
+          "count": 9,
+          "denominator": 160,
+          "rate": 0.05625
+        },
+        "normalization": {
+          "items_with_empty_prediction_pieces": 0,
+          "empty_prediction_pieces_removed": 0,
+          "canonical_exact_differs_from_input_exact": 0
+        }
+      },
+      "gold_whole_word": {
+        "n_items": 2,
+        "metric_item_denominators": {
+          "boundary_precision": 2,
+          "boundary_recall": 2,
+          "boundary_f1": 2,
+          "boundary_jaccard": 2
+        },
+        "macro": {
+          "boundary_precision": 0.5,
+          "boundary_recall": 0.5,
+          "boundary_f1": 0.5,
+          "boundary_jaccard": 0.5
+        },
+        "micro": {
+          "tp": 0,
+          "fp": 2,
+          "fn": 0,
+          "boundary_precision": 0.0,
+          "boundary_recall": 0.0,
+          "boundary_f1": 0.0,
+          "boundary_jaccard": 0.0
+        },
+        "exact_match": {
+          "count": 1,
+          "denominator": 2,
+          "rate": 0.5
+        },
+        "normalization": {
+          "items_with_empty_prediction_pieces": 1,
+          "empty_prediction_pieces_removed": 1,
+          "canonical_exact_differs_from_input_exact": 1
+        }
+      }
+    }
+  },
+  "caveats": [
+    "These BPE values are reconstructed, not retrieved. The registered BPE aggregate remains the registered result.",
+    "Strict and registered scores use different metric versions and must not be compared cell by cell across that boundary.",
+    "This script invokes a tokenizer, unlike the fixed-input evaluator audit, so it is reported separately and labelled accordingly."
+  ]
+}

@@ -31,9 +31,9 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-SOURCE = ROOT / "docs/research/papers/v0_3/unigram_undersegments_chichewa_v0_3.tex"
-OUT_DIR = ROOT / "docs/research/papers/v0_3/anonymous"
-OUT = OUT_DIR / "unigram_undersegments_chichewa_v0_3_anon.tex"
+SOURCE = ROOT / "docs/research/papers/v0_4/unigram_undersegments_chichewa_v0_4.tex"
+OUT_DIR = ROOT / "docs/research/papers/v0_4/anonymous"
+OUT = OUT_DIR / "unigram_undersegments_chichewa_v0_4_anon.tex"
 
 # Checked case-insensitively against the generated file. If any of these
 # survives, the submission is not anonymous and the script fails rather than
@@ -137,7 +137,7 @@ def main() -> int:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     OUT.write_text(anon, encoding="utf-8")
 
-    bib = SOURCE.parent / "references_v0_3.bib"
+    bib = SOURCE.parent / "references_v0_4.bib"
     (OUT_DIR / bib.name).write_text(bib.read_text(encoding="utf-8"), encoding="utf-8")
 
     source_lines = len(tex.splitlines())
