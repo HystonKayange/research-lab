@@ -145,8 +145,8 @@ precisely what the experiment does \emph{not} test.
 Approaches differ in where they intervene. MorphBPE \citep{asgari2026morphbpe}
 constrains merges during tokenizer training, leaving inference unchanged;
 MoVoC \citep{teklehaymanot2025movoc} builds a morpheme-aware vocabulary for
-Ge'ez-script languages and reports the strongest morpheme-boundary scores on
-held-out words.\footnote{We cite MoVoC only for its vocabulary construction and
+Ge'ez-script languages and reports improved morpheme-boundary scores on
+held-out words for most of the languages it evaluates.\footnote{We cite MoVoC only for its vocabulary construction and
 intrinsic results. The machine-translation results of the published version
 have been withdrawn by its authors, so we do not rely on them.}
 \citet{hudspeth2026latin} condition segmentation on context for Latin encoders;
@@ -480,6 +480,11 @@ of Table~\ref{tab:depth}. \textbf{Exploratory and post-hoc.}}
 \label{tab:joint}
 \end{table}
 
+We count an item as jointly realised only when some single candidate's internal
+boundary set is \emph{equal} to the gold set: every gold boundary present and no
+additional boundary. A candidate that recovers all gold cuts but adds one of its
+own does not count.
+
 Three things follow. First, the complete gold boundary set is carried by a
 single candidate for only 22 of 162 items at the registered size. Second,
 enumerating further barely helps: going from 16 to 512 gains exactly one item,
@@ -654,10 +659,11 @@ Positional bins are \textbf{coordinate heuristics}, not grammatical categories,
 and the 31 extra-cut cases are mechanical comparisons against the rubric rather
 than fresh native-speaker judgements.
 
-Two analyses here are \textbf{exploratory and post-hoc}, not pre-registered,
+Three analyses here are \textbf{exploratory and post-hoc}, not pre-registered,
 and introduce no success criterion. The $n$-best depth curve
-(Table~\ref{tab:depth}) re-encodes development words with the frozen model at
-sizes the registered experiment did not use. The strict BPE row
+(Table~\ref{tab:depth}) and the joint-representability analysis
+(Table~\ref{tab:joint}) both re-encode development words with the frozen model
+at sizes the registered experiment did not use. The strict BPE row
 (Table~\ref{tab:morphology}) is \emph{reconstructed} rather than retrieved,
 because per-item BPE predictions were never stored; its controls are reported
 in \S\ref{sec:scoring}, and the registered BPE aggregate remains the registered
@@ -695,9 +701,10 @@ restated from memory.
 
 \paragraph{Corpus and splits.}
 Chichewa text from Bible and Wikipedia sources, partitioned once and frozen.
-The training partition holds 4{,}661{,}047 characters over 37{,}248 lines
-(642{,}903 whitespace tokens); validation holds 639{,}767 characters over
-5{,}258 lines (88{,}843 tokens). A test partition exists and is procedurally
+The frozen training partition holds 4{,}623{,}799 characters over 37{,}248
+lines (642{,}903 whitespace tokens); validation holds 634{,}509 characters over
+5{,}258 lines (88{,}843 tokens). Character counts exclude line terminators,
+matching the definition the budget uses. A test partition exists and is procedurally
 locked: no test metric appears in this paper. Split integrity is enforced by a
 checksum manifest verified before every run. Source texts carry their own
 licences and are not redistributed with the code; the annotation layer and the
@@ -724,10 +731,13 @@ parameters in the primary condition.
 AdamW, learning rate $3\times10^{-4}$, $\beta=(0.9, 0.95)$, weight decay 0.1,
 gradient clipping 1.0, 50 warmup steps, cosine schedule, micro-batch 16 with 2
 gradient-accumulation steps, bfloat16 mixed precision. Lines are packed in
-order with an end-of-sequence token between them. The primary budget is fixed
-characters: a target of $4\times10^{6}$ original characters with a cap of 8000
-optimizer steps. Seeds are 42, 1337 and 2026. In the primary condition runs
-average 3932 optimizer updates and 108 seconds each on a single consumer GPU,
+order with an end-of-sequence token between them. The primary budget is fixed characters: a target of 138{,}713{,}970 original
+training characters, equal to 30 effective epochs over the frozen corpus, with
+a 2\% overshoot tolerance and a 100{,}000-step cap that is never reached. The
+diagnostic budget fixes 4000 optimizer updates instead. Seeds are 42, 1337 and
+2026. In the primary condition runs average 3932 optimizer updates,
+138{,}744{,}782 characters processed, and 108 seconds each on a single consumer
+GPU,
 so the full three-seed primary comparison is minutes rather than hours; the
 hardware is reported for context and is not a performance claim.
 
@@ -749,13 +759,18 @@ exact pins are in the released requirements file.
 \section{Released artifacts}
 \label{sec:repro-release}
 
-The release contains the frozen result files behind every table, the annotation
-policy and adjudication records, the evaluation and diagnostic scripts, and a
-checker that re-verifies each table value against the frozen artifacts and
-fails on any mismatch. Reviewers can therefore reproduce every number in this
-paper without retraining a model. Reproducing the original tokenizer and
+On acceptance we release the frozen result files behind every table, the
+annotation policy and adjudication records, the evaluation and diagnostic
+scripts, and a checker that re-verifies each table value against those files
+and fails on any mismatch. That release makes every number here reproducible
+without retraining a model; reproducing the original tokenizer and
 language-model training additionally requires the corpus, which is distributed
 under its sources' terms.
+
+The release is withheld during anonymous review because it identifies the
+authors. Reviewers therefore have this description rather than the artifacts,
+and we make no claim that the results are independently verifiable before the
+release.
 
 
 \end{document}
