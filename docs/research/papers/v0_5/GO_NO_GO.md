@@ -58,6 +58,41 @@ decision only the author can make. None requires further analysis.
   source. Mager et al. confirmed: supervised methods score better on
   segmentation yet under-perform in MT — exactly as cited.
 
+## Venue requirements — now confirmed from the official CFP
+
+| Requirement | Value | Our status |
+|---|---|---|
+| Platform | **OpenReview** | profile needed — see urgent item below |
+| Direct submission deadline | 15 December 2026 | — |
+| ARR commitment deadline | 22 December 2026 | not applicable (direct) |
+| Full paper length | 4–8 pages | **7 content pages** |
+| Template | ACL style files (GitHub or Overleaf) | **acl.sty from the official repo** |
+| Review model | two-way anonymised | **anonymised; 0 identifying strings** |
+| Limitations section | required | **present** |
+| Responsible NLP checklist | required, on OpenReview | content drafted in `RESPONSIBLE_RESEARCH.md` |
+| AI assistance | declare in the checklist, with uses | drafted |
+| Model as author | prohibited | **one author; no model listed** |
+| Supplementary material | optional | none submitted |
+| Archival extra page | +1 page if accepted archival | noted |
+| Desk rejection | 3 days to fix non-compliance | safety net |
+
+**Theme fit, honestly.** The 2027 theme is "from research to real-world
+AfricaNLP applications", and the CFP particularly welcomes deployment,
+real-user evaluation, data governance and resource maintenance. This paper is
+none of those. It fits the standing topic "NLP research for languages spoken in
+Africa, including systems, resources and evaluation methodologies" and the
+catch-all topic, so it is in scope — but it is off-theme, and a reviewer may say
+so. Worth a sentence in the submission note framing the Level-B instrument as a
+reusable resource for Chichewa.
+
+## URGENT — may block submission regardless of the paper
+
+**OpenReview profile moderation takes up to two weeks for profiles created
+without an institutional email.** The deadline is 15 December 2026. If you do
+not already have an OpenReview profile, or yours was created with a personal
+address and is unmoderated, create or check it **today**. The paper being ready
+does not help if the account is not.
+
 ## Remaining blockers — author decisions
 
 1. **Annotator authorship.** The sole annotator produced every label and decided
@@ -67,14 +102,18 @@ decision only the author can make. None requires further analysis.
    this should be decided deliberately.
 2. **Author review** of §2, the Discussion and the Ethics statement — the
    sections written on the author's behalf.
-3. **Venue facts unconfirmed**: submission URL, anonymity policy, whether the
-   ACL template is mandatory, supplementary-material rules. The workshop site
-   was a stub; email `africanlp-2027 [at] googlegroups.com`.
+3. **OpenReview profile** — confirm it exists and is moderated in time.
 4. **Archival or non-archival.** Recommended: non-archival.
 
 ## Known, disclosed, not blocking
 
-- 7 references remain unverified against source; all are long-established works
-  and none carries a specific empirical claim in this paper.
+- **7 of 14 references verified at source.** The CFP states: "Read every
+  reference a model suggests before you cite it." The verified seven include
+  every post-cutoff citation and every reference carrying a specific empirical
+  claim. For the remaining seven — Sennrich, both Kudo papers, Bostrom &
+  Durrett, Saleva & Lignos, Poon et al., Mchombo — bibliographic details were
+  checked for internal consistency but the papers were not opened. Under the
+  CFP's policy the named author is responsible for this; satisfy yourself
+  before submitting.
 - Three diagnostics touching published claims have no decision-log entries.
 - No inter-annotator agreement exists; none was manufactured.
