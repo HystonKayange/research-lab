@@ -165,8 +165,13 @@ disclosed on the same terms as a human-caused one.
 
 ## 6. Environment
 
-- Scientific env: `.venv` — `sentencepiece==0.2.0`, torch (README records
-  2.11.0+cu128, which is **not pinned** in any requirements file).
+- Scientific env: `.venv` — `requirements-tokenizers.txt`, pinned exactly as of
+  D-0026: `sentencepiece==0.2.0`, `numpy==2.5.1`, `matplotlib==3.11.1`,
+  Python 3.12.3, and `torch==2.11.0+cu128` installed from PyTorch's CUDA 12.8
+  index (that wheel is not on PyPI). A CPU-only or different-CUDA host cannot
+  install that exact build; substituting one is an environment difference from
+  the published runs, not a like-for-like reproduction, and should be recorded
+  as such.
 - Publication env: `.venv-publication` — `requirements-publication.txt`.
 - Security env: `.venv-security` — `requirements-security.txt`.
 - `pyproject.toml` configures the test runner only. This repo is not a package;

@@ -37,3 +37,15 @@ If that will not fit, the minimum change is "not accessed" → "not evaluated".
 
 The image is archived here as a record of what was prepared. Nothing in the
 repository indicates it was ever posted.
+
+## Decision: retired, not reissued (D-0026)
+
+The card is **not to be posted in its current form**. It is kept as an archived
+artifact of the Phase-C write-up and is not being regenerated: the image has no
+committed source, so reissuing would mean rebuilding it by hand for an asset
+with no established use, and the project is in write-up rather than promotion.
+
+If a card is wanted later, build it from
+[`publication_snapshot_v0_2.json`](publication_snapshot_v0_2.json) so its figures
+are generated from the frozen source rather than transcribed, and use the
+replacement footer above.

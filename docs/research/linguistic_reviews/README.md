@@ -41,6 +41,13 @@ existing wording already covers their role: computational linguistic assistance
 supported research and proposal generation and was not a second independent
 human annotator.
 
+**This question is closed (D-0026).** No record inside the repository can
+attribute them, and the attribution does not affect any result: these documents
+informed a policy that was then frozen and applied by a named human annotator,
+and no benchmark label derives from them directly. If session records later
+identify the author, add it here as a dated amendment rather than reopening the
+provenance question.
+
 ## Citation status
 
 Review B honestly disclosed that two designated sources were not retrieved in

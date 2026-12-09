@@ -262,7 +262,7 @@ The build does not tokenize text or rerun a scientific evaluation. See the [publ
 | [`scripts/tokenizers/`](scripts/tokenizers/) | Evaluation, oracle, artifact renderer |
 | [`src/tokenizers/statbound/`](src/tokenizers/statbound/) | Frozen V1 implementation |
 
-**Environment used here:** Python 3.12.3, SentencePiece 0.2.0, PyTorch 2.11.0+cu128. Hardware notes are not performance claims.
+**Environment used here:** Python 3.12.3, SentencePiece 0.2.0, PyTorch 2.11.0+cu128, NumPy 2.5.1, Matplotlib 3.11.1 — pinned exactly in [`requirements-tokenizers.txt`](requirements-tokenizers.txt). The torch wheel is not on PyPI and installs from PyTorch's CUDA 12.8 index; a CPU-only or different-CUDA host cannot install that exact build, and substituting one is an environment difference from the published runs rather than a like-for-like reproduction. Hardware notes are not performance claims.
 
 Remote: https://github.com/HystonKayange/research-lab
 

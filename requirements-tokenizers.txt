@@ -1,7 +1,29 @@
-# Minimal pins for tokenizer + LM baseline laboratory
-# Install: python3 -m venv .venv && .venv/bin/pip install -r requirements-tokenizers.txt
-# Torch CUDA wheel (RTX 5070 / cu128): 
-#   .venv/bin/pip install torch --index-url https://download.pytorch.org/whl/cu128
+# Frozen scientific environment for the tokenizer and LM baseline laboratory.
+#
+# These are exact pins recorded from the environment the published results were
+# produced in (D-0026). Previously numpy and matplotlib floated and torch was
+# not listed at all, while the README named a torch version in prose only --
+# which meant the one environment that mattered scientifically was the least
+# reproducible of the three.
+#
+# Python 3.12.3.
+#
+# Install:
+#   python3 -m venv .venv
+#   .venv/bin/pip install -r requirements-tokenizers.txt
+#
+# torch is pinned to the CUDA 12.8 build actually used (RTX 5070). That wheel is
+# not on PyPI, so install it from PyTorch's index:
+#   .venv/bin/pip install torch==2.11.0+cu128 --index-url https://download.pytorch.org/whl/cu128
+#
+# A CPU-only or different-CUDA host cannot install that exact wheel. Use the
+# matching torch 2.11.0 build for your platform and record the substitution:
+# it is an environment difference from the published runs, not a like-for-like
+# reproduction. Hardware notes are not performance claims.
+
 sentencepiece==0.2.0
-numpy>=1.26
-matplotlib>=3.8
+numpy==2.5.1
+matplotlib==3.11.1
+
+# Installed separately from the PyTorch index; see the note above.
+# torch==2.11.0+cu128
