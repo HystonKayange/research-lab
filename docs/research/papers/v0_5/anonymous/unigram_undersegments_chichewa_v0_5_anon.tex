@@ -1,0 +1,761 @@
+% ANONYMOUS REVIEW COPY -- generated, do not edit.
+% Source: docs/research/papers/v0_3/unigram_undersegments_chichewa_v0_3.tex
+% Regenerate: python3 scripts/publication/make_anonymous_submission.py
+% Edits belong in the source; this file is overwritten.
+% Unigram Undersegments Chichewa -- v0.5, ACL format.
+% v0.3 and v0.4 are preserved unchanged; see the changelog for every edit.
+%
+% Working draft. Author review required before submission.
+%
+% Every number in this file is verified against frozen artifacts by
+%   scripts/publication/check_paper_v0_3.py
+% Do not edit a number here by hand: change the experiment or the frozen
+% report, rebuild, and let the checker confirm. See the decision log.
+%
+% Build: requires the ACL style files (acl.sty, acl_natbib.bst), which are not
+% vendored here. See README.md in this directory.
+
+\documentclass[11pt]{article}
+% preprint: named authors, no line numbers. The anonymous review copy is
+% generated with [review], which anonymises and adds line numbers.
+\usepackage[review]{acl}
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+
+\title{Unigram Undersegments Chichewa: Candidate Availability Is Not Candidate
+Selection}
+
+\author{Anonymous Submission \\}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Agglutinative Bantu languages are often assumed to benefit from morphologically
+faithful tokenization, but the assumption is rarely tested against a frozen
+instrument and a pre-registered criterion. We evaluate SentencePiece BPE and
+Unigram against a conservative Chichewa morphology benchmark of 162
+single-annotator development items, and test one pre-registered intervention.
+Unigram attains higher boundary F1 than BPE (0.5551 versus 0.4622 under the
+registered scorer; 0.5222 versus 0.4370 under a stricter one) while
+undersegmenting heavily: precision 0.80 against recall 0.45, with 292 gold
+boundaries missed. We then ask where those misses live, and find that the answer differs by
+level. Taken one at a time, no missed boundary is unreachable: 243 of 292
+already appear among the 16 candidates the registered experiment stored, and
+every one of the remaining 49 appears by $n$-best 256, so their absence
+reflects how far the candidate list was enumerated. Taken together, the picture
+inverts. The complete gold boundary set is carried by a single candidate for
+only 22 of 162 items, enumerating to 512 gains one more, and that plateau of 23
+is exactly the number of items whose gold pieces exist in the vocabulary at
+all. Placing a boundary and representing a morpheme are different achievements:
+the first is limited by enumeration depth, the second by the vocabulary, and a
+boundary metric does not separate them. A
+gold-selected oracle over the stored candidates reaches 0.7913 F1, but 31 of
+its paths introduce boundaries absent from gold, so a higher score can be
+bought with a linguistically unsupported cut. A train-only boundary-productivity
+reranker, StatBound V1, changes none of the 162 development segmentations at
+its registered weight and does not improve primary validation
+bits-per-character; the mean difference is smaller than the seed-to-seed
+standard deviation of either system. We report this as a negative result under
+locks fixed before implementation, and argue that candidate availability,
+candidate selection, and downstream objectives are three distinct problems that
+one F1 number cannot separate.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+A Chichewa orthographic word can carry negation, subject agreement, tense and
+aspect, an object marker, a verbal stem with extensions, a final vowel, and
+post-final material. It is therefore natural to expect that a tokenizer whose
+pieces align with those units would serve a language model better than one
+whose pieces do not. That expectation is empirical, and it decomposes into
+questions that are usually answered together and should not be.
+
+We separate three. First, does a standard subword vocabulary place boundaries
+where a conservative grammatical analysis places them? Second, when it does
+not, are the missing boundaries \emph{absent} from the tokenizer's candidate
+space, or merely \emph{unselected} within it? Third, does moving a tokenizer
+toward the annotation improve language modelling at all?
+
+These are different failures with different remedies. A boundary absent from
+every candidate is a vocabulary problem. A boundary present but unselected is a
+scoring problem. The two call for different interventions, and an aggregate F1
+reports their sum.
+
+\paragraph{Contributions.}
+\begin{itemize}
+\itemsep0em
+\item A frozen, conservative Chichewa boundary instrument with a published
+  adjudication policy, and a controlled BPE/Unigram comparison on it
+  (\S\ref{sec:data}, \S\ref{sec:morphology}).
+\item A decomposition of Unigram's errors that separates individual boundary
+  availability from joint representability of the whole analysis. No single
+  missed boundary is a vocabulary limitation, yet the complete gold
+  segmentation is expressible for only 23 of 162 items, and enumerating deeper
+  does not change that (\S\ref{sec:analysis}).
+\item Evidence against \emph{unconstrained} distillation of a gold-selected
+  oracle: 31 of its paths raise F1 while introducing cuts the rubric rejects,
+  and we separate those from 17 that merely inherit such cuts
+  (\S\ref{sec:oracle-not-target}).
+\item A pre-registered negative result for an unsupervised boundary-productivity
+  reranker, reported with the statistical resolution three seeds actually
+  afford (\S\ref{sec:lm}).
+\end{itemize}
+
+We claim no new tokenizer and no state-of-the-art result. The locks, criteria,
+and $\lambda$ grid were fixed before implementation, and the negative outcome is
+reported rather than repaired.
+
+\section{Related work}
+\label{sec:related}
+
+\paragraph{Subword vocabularies and morphology.}
+BPE \citep{sennrich2016subword} builds a vocabulary by greedy merging, while
+Unigram \citep{kudo2018regularization} scores alternative segmentations of a
+word under a learned distribution; both are available through SentencePiece
+\citep{kudo2018sentencepiece}. The practical difference matters here: Unigram
+retains a scored $n$-best list, so it has a candidate space in which a
+boundary can be present yet unselected. BPE's deterministic merge sequence does
+not expose one. \citet{bostrom2020bpe} report that Unigram aligns more closely
+with morphology than BPE in a pretraining setting, and \citet{richburg2020segmentation}
+find comparable translation quality with better rare-word recall for Unigram on
+Swahili and Turkish. These motivate our comparison without settling it for
+Chichewa.
+
+\paragraph{Does morphological alignment pay off downstream?}
+The evidence is mixed, and consistently so. \citet{saleva2021morphology} find no
+reliable translation advantage for morphology-aware segmentation in low-resource
+settings. \citet{mager2022segmentation} report that better supervised
+segmentation scores can accompany \emph{worse} translation. The evidence is
+genuinely mixed rather than uniformly negative: \citet{hudspeth2026latin} find
+that morphology-guided tokenization \emph{improves} four downstream tasks for
+Latin encoders, with the largest gains out of domain. Our result is a further
+instance of the dissociation side, with the unusual property that the
+intervention changed no benchmark segmentation at all, which lets us say
+precisely what the experiment does \emph{not} test.
+
+\paragraph{Interventions on the tokenizer.}
+Approaches differ in where they intervene. MorphBPE \citep{asgari2026morphbpe}
+constrains merges during tokenizer training, leaving inference unchanged;
+MoVoC \citep{teklehaymanot2025movoc} builds a morpheme-aware vocabulary for
+Ge'ez-script languages and reports the strongest morpheme-boundary scores on
+held-out words.\footnote{We cite MoVoC only for its vocabulary construction and
+intrinsic results. The machine-translation results of the published version
+have been withdrawn by its authors, so we do not rely on them.}
+\citet{hudspeth2026latin} condition segmentation on context for Latin encoders;
+\citet{meyer2022nguni}
+learn segmentation jointly with the language model for four Nguni languages,
+the closest Bantu precedent to our setting. \citet{poon2009morphology} learn
+unsupervised segmentation with log-linear models. Our intervention is
+deliberately narrower than any of these: a fixed, inference-time reranking of an
+existing candidate list, with no change to the vocabulary, the training
+objective, or the analyzer. We make no novelty claim for log-linear reranking;
+the narrowness is what makes the negative result interpretable.
+
+\paragraph{Chichewa.}
+We take the verbal template, the noun-class system, and the status of verbal
+extensions from the Chichewa descriptive literature, principally
+\citet{mchombo2004chichewa}, and the treatment of deverbal nominalisation from
+\citet{msaka2024nounclass}. Our annotation policy is conservative by
+construction: where the literature is divided, the instrument keeps the larger
+unit.
+
+\section{Data and annotation instrument}
+\label{sec:data}
+
+\paragraph{Corpus.}
+Chichewa text from Bible and Wikipedia sources, with frozen train, validation,
+and test partitions. Tokenizers, language models, and boundary statistics use
+the training partition only. Validation supplies bits-per-character (BPC) and
+tokenization efficiency. The test partition is procedurally locked and no
+test metric is reported anywhere in this paper.
+
+\paragraph{The Level-B instrument.}
+Annotation follows a published policy we call Level~B: split independently
+supported grammatical morphology -- subject and agreement markers, negation,
+tense/aspect/mood, object markers, noun-class prefixes, productive extensions,
+the verbal final vowel, and post-final material -- and otherwise keep the safest
+derived stem. Syllable shape alone is never evidence: \texttt{pi+ta} is rejected
+where it merely divides syllables, while \texttt{pit+a} is admitted only when
+final-vowel evidence supports it.
+
+The item flow is 200 canonical records, five excluded before review, 195
+Level-B source items, 33 further exclusions under scope and source-quality
+criteria, and \textbf{162 active items} (120 Bible, 42 Wikipedia). Policy
+application retained 18 original analyses, accepted 133 frozen-policy
+revisions, and referred 11 cases to explicit native-speaker adjudication, all
+resolved. Final gold has zero surface-reconstruction failures.
+
+The active gold file is content-addressed, so the instrument behind every
+number below is identifiable rather than merely named.\footnote{SHA-256 withheld during anonymous review; it identifies a public repository. It will be restored in the camera-ready. Every
+table in this paper is checked against frozen result files by a script in the
+accompanying code release, which reads no corpus, holdout, or test data. The release is withheld during review and will be cited on acceptance.}
+
+This is a \emph{single-annotator development instrument}. One native
+Chichewa-speaking annotator supplied the original labels. We do not report
+human--human agreement, and the record does not establish an independent
+reannotation of all 133 policy revisions. The sample was selected for
+diagnostic morphology review -- strata included tokenizer disagreement and
+apparent morphological complexity -- so its scores do not estimate accuracy on
+running text. Tokenizer outputs were not used to write the gold.
+
+\section{Method}
+\label{sec:method}
+
+\subsection{Tokenizers}
+SentencePiece BPE-8000 and Unigram-8000 are trained on the same frozen training
+text with identity normalization. A character tokenizer serves as an efficiency
+diagnostic, not a competing linguistic analysis.
+
+\subsection{StatBound-Unigram V1}
+\label{sec:statbound}
+
+Let $w$ be a word of length $n$ and $S$ a segmentation of $w$ into pieces, with
+internal boundary set $B(S) \subseteq \{1,\dots,n-1\}$. From \emph{training text
+only}, we estimate a boundary strength $\sigma(w,i) \in [0,1]$ for each offset
+$i$, derived from prefix and suffix type support and branching productivity,
+normalized per word. No morphological analyzer, no gold label, and no added
+vocabulary enters this estimate.
+
+The compatibility of a segmentation is the strength-weighted agreement between
+its boundaries and the estimated strengths,
+\begin{equation}
+\begin{split}
+\mathrm{compat}(S,w) = \frac{1}{n-1} \Bigg( &\sum_{i \in B(S)} \sigma(w,i) \\
+&- \sum_{i \notin B(S)} \sigma(w,i) \Bigg),
+\end{split}
+\end{equation}
+which lies in $[-1,1]$. Candidates are reranked by
+\begin{equation}
+\begin{split}
+\mathrm{score}(S \mid w) = \ &\log p_{\mathrm{uni}}(S \mid w) \\
+&+ \lambda\,\mathrm{compat}(S,w),
+\end{split}
+\label{eq:rerank}
+\end{equation}
+over the Unigram $n$-best list with $n{=}16$, the default segmentation
+included. This is inference-time only: the vocabulary and the Unigram model are
+unchanged, so $\lambda{=}0$ reproduces ordinary Unigram exactly and serves as a
+control.
+
+\subsection{Pre-registration and locks}
+\label{sec:prereg}
+
+Success criteria SC1--SC9 and the $\lambda$ grid $\{0, 0.25, 0.5, 1.0, 2.0\}$
+were frozen before implementation. The primary criterion SC1 is validation BPC
+under a parameter-matched track with a fixed-character budget over seeds
+$\{42, 1337, 2026\}$, requiring both a lower mean and improvement on at least
+two of three paired seeds. Morphology-based selection of $\lambda$ may not
+consult BPC. The morphology holdout and the LM test split are procedurally
+locked. Criteria were not rewritten after results were seen.
+
+Selection applied the registered tie-break -- efficiency, then F1 -- among
+candidates whose validation tokens-per-character did not exceed 1.10 times
+Unigram's. All nonzero $\lambda$ gave identical development F1, so
+$\lambda^\ast = 0.25$ was selected.
+
+\subsection{Scoring and a post-hoc audit}
+\label{sec:scoring}
+
+The registered scorer averages each metric over items where that metric is
+defined. This matters for interpretation: Unigram's stored values have defined
+precision on 152 items, recall on 160, and F1 on 150, so reported macro values
+are conditional averages over different supports and $0.7913 - 0.5551$ is not a
+paired mean. The frozen integrity record also notes one BPE and three Unigram
+empty normalized pieces despite exact surface reconstruction.
+
+Rather than silently change the scorer, we specified a separate evaluator
+(\texttt{strict-internal-boundary-v0.1}), committed it before applying it, and
+ran it over the \emph{fixed} stored predictions. It removes empty pieces,
+requires exact reconstruction, counts only strictly internal offsets, scores
+whole-word and one-sided-empty cases explicitly, and reports every metric over
+the same 162 items. Table~\ref{tab:morphology} shows both. The registered
+values remain the registered result; the audit measures a scoring artefact and
+is not substituted into any criterion.
+
+Per-item BPE predictions were never stored, so BPE initially had no strict
+score. Because BPE encoding is deterministic given a fixed model, we
+reconstruct them by re-encoding the 162 development surfaces with the frozen
+BPE model, and we validate the procedure rather than assume it: applied to
+Unigram, whose per-item paths \emph{were} stored, it reproduces all 162 exactly;
+and scored under the registered rules it matches the registered BPE F1 and
+recall to 16 decimal places. The residual difference is confined to precision
+and exact match on a single item, \texttt{fupi}, where BPE emits an empty
+normalized piece that the registered scorer retains and the strict evaluator
+removes -- one of the empty-piece warnings disclosed above.
+
+\section{Morphology results}
+\label{sec:morphology}
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lrrrrr}
+\toprule
+System & P & R & F1 & Exact & TPC \\
+\midrule
+\multicolumn{6}{l}{\emph{Registered scorer}} \\
+BPE-8000      & 0.7015 & 0.3764 & 0.4622 & 0.0556 & 0.2285 \\
+Unigram-8000  & 0.8431 & 0.4502 & 0.5551 & 0.0802 & 0.2281 \\
+StatBound $\lambda^\ast$ & 0.8431 & 0.4502 & 0.5551 & 0.0802 & 0.2281 \\
+\midrule
+\multicolumn{6}{l}{\emph{Strict evaluator}} \\
+BPE-8000$^{\dagger}$ & 0.6687 & 0.3779 & 0.4370 & 0.0617 & -- \\
+Unigram-8000  & 0.8034 & 0.4508 & 0.5222 & 0.0864 & -- \\
+StatBound $\lambda^\ast$ & 0.8034 & 0.4508 & 0.5222 & 0.0864 & -- \\
+\bottomrule
+\end{tabular}
+\caption{Development morphology over 162 items, and validation
+tokens-per-character. Exact is piece-list accuracy. The two blocks use
+different metric versions and must not be compared cell by cell across the
+rule. $^{\dagger}$BPE per-item predictions were never stored; this row is
+\emph{reconstructed} by re-encoding the development surfaces with the frozen
+BPE model. The procedure reproduces all 162 stored Unigram paths exactly and
+matches the registered BPE F1 and recall to 16 decimal places
+(\S\ref{sec:scoring}).}
+\label{tab:morphology}
+\end{table}
+
+Unigram has the higher registered F1, and the ordering survives under the
+strict evaluator as well (0.5222 versus 0.4370), now that BPE can be scored
+there. Its error profile is strongly asymmetric. Pooled over the 162 items the
+strict evaluator records 197 true positives, 61 false positives and
+\textbf{292 false negatives}; the registered scorer records the same 197 and
+292 but 64 false positives, the three-boundary difference being exactly the
+three disclosed empty normalized pieces. Either way the asymmetry is the point:
+Unigram undersegments this instrument.
+
+All four nonzero $\lambda$ leave all 162 selected segmentations unchanged, so
+SC4 fails. In the frozen diagnostic, the weighted compatibility differences do
+not overcome the Unigram score gaps in Eq.~\ref{eq:rerank}. Selecting by maximum
+compatibility alone gives macro F1 0.5169, below Unigram: the productivity
+signal is poorly aligned with this instrument. That does not show that every
+possible weighting would fail.
+
+\section{Language-model results}
+\label{sec:lm}
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lrrr}
+\toprule
+Seed & Unigram & StatBound & $\Delta$ \\
+\midrule
+42    & 1.437722 & 1.437744 & $+0.000022$ \\
+1337  & 1.436837 & 1.438762 & $+0.001926$ \\
+2026  & 1.436625 & 1.435700 & $-0.000924$ \\
+\midrule
+Mean  & 1.437061 & 1.437402 & $+0.000341$ \\
+SD    & 0.000582 & 0.001559 & 0.001452 \\
+\bottomrule
+\end{tabular}
+\caption{Primary validation BPC, parameter-matched $\times$ fixed characters.
+Lower is better; $\Delta$ is StatBound minus Unigram. SD is sample standard
+deviation across seeds.}
+\label{tab:lm}
+\end{table}
+
+SC1 fails: the mean is higher and only one of three seeds improves.
+
+We state separately what three seeds can resolve. The mean difference is
+$+0.000341$ BPC, which is $0.024\%$ of the baseline and $0.59$ times the
+seed-to-seed standard deviation of Unigram itself. A paired $t$-test over the
+three seeds gives $t = 0.407$, $p = 0.72$. The systems are not distinguishable
+at this sample size.
+
+This is not a rehabilitation of StatBound, and we did not pre-register an
+equivalence test; failing to reject a null is not evidence for it, and $n{=}3$
+has very low power. The pre-registered rule is what decides the outcome, and it
+decides against the intervention. The statistics bound the resolution of the
+experiment, not the merit of the method. Reporting only ``the mean is higher''
+would invite the opposite error, namely reading a noise-scale difference as a
+demonstrated regression.
+
+Secondary conditions behave consistently: SC2 passes its criterion
+($-0.000536$ mean $\Delta$), fixed-update regimes differ by $+0.000598$ and
+$-0.000007$ and remain diagnostic, and SC6 passes with per-source differences
+well inside the regression limit. StatBound entered LM evaluation despite
+failing SC4 because the registered protocol evaluates $\lambda^\ast$ on the
+remaining independent criteria; the morphology failure was not used to modify
+the method.
+
+Crucially, since StatBound changed no development segmentation, this experiment
+does \emph{not} test whether improved morphological alignment helps language
+modelling. It tests one specific reranker and finds it inert.
+
+\section{Availability is not selection}
+\label{sec:analysis}
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lrrr}
+\toprule
+Positional bin & Top-1 & Oracle & Absent \\
+\midrule
+Left edge ($\leq 4$)     & 129 & 2  & 0  \\
+Right edge ($\leq 2$ left) & 93  & 71 & 27 \\
+Internal                 & 70  & 41 & 22 \\
+\midrule
+Total                    & 292 & 114 & 49 \\
+\bottomrule
+\end{tabular}
+\caption{Gold offsets missed by the Unigram top-1 path, by the gold-selected
+oracle path, and absent from the union of \emph{every} stored candidate.
+Left-edge classification takes precedence where bins overlap. These are
+coordinate heuristics, not annotated grammatical categories.}
+\label{tab:availability}
+\end{table}
+
+Table~\ref{tab:availability} carries the paper's central observation. Unigram's
+292 misses are not one phenomenon, and none of them is a vocabulary limitation.
+
+\textbf{At the left edge, selection is the whole problem.} All 129 missed
+left-edge offsets occur somewhere in the stored candidate list, and the oracle
+recovers all but two. Nothing needs to be added to the vocabulary; the scoring
+function simply does not choose these paths.
+
+\textbf{Elsewhere, the misses are a matter of search depth, not reach.} Of the
+292, 49 appear in none of the 16 stored candidates -- 27 at the right edge and
+22 internal. Those offsets are nonetheless reachable.
+Table~\ref{tab:depth} re-encodes the same words at larger $n$-best sizes with
+the same frozen model: 32 of the 49 appear by $n{=}32$, 44 by $n{=}64$, and all
+49 by $n{=}256$. Internal offsets are fully recovered by $n{=}128$ and
+right-edge offsets by $n{=}256$.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lrr}
+\toprule
+$n$-best size & Recovered & Fraction \\
+\midrule
+16 (registered) & 0 / 49  & 0\% \\
+32              & 32 / 49 & 65\% \\
+64              & 44 / 49 & 90\% \\
+128             & 47 / 49 & 96\% \\
+256             & 49 / 49 & 100\% \\
+\bottomrule
+\end{tabular}
+\caption{Gold offsets absent from the registered 16-best, recovered as the
+$n$-best list is widened. Same frozen model, same development words.
+\textbf{Exploratory and post-hoc}: this was not pre-registered and introduces
+no success criterion.}
+\label{tab:depth}
+\end{table}
+
+\textbf{Individual reachability is not joint representability.} The preceding
+paragraph concerns boundaries taken one at a time, and at that level the
+vocabulary imposes no limit: it contains 909 single-character pieces, so the
+all-characters segmentation realises every offset. That is a weak form of
+availability, and on its own it would be misleading. Table~\ref{tab:joint}
+measures the stronger properties.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lr}
+\toprule
+Property & Items \\
+\midrule
+Gold pieces all in vocabulary & 23 / 162 \\
+\midrule
+\multicolumn{2}{l}{\emph{Full gold boundary set in one candidate}} \\
+\quad $n$-best 16 (registered) & 22 / 162 \\
+\quad $n$-best 32             & 23 / 162 \\
+\quad $n$-best 512            & 23 / 162 \\
+\bottomrule
+\end{tabular}
+\caption{Whole-analysis availability, as against the per-boundary availability
+of Table~\ref{tab:depth}. \textbf{Exploratory and post-hoc.}}
+\label{tab:joint}
+\end{table}
+
+Three things follow. First, the complete gold boundary set is carried by a
+single candidate for only 22 of 162 items at the registered size. Second,
+enumerating further barely helps: going from 16 to 512 gains exactly one item,
+and the count plateaus at 23. Third, 23 is also the number of items whose gold
+pieces all exist in the vocabulary. Enumeration already finds the whole gold
+analysis for essentially every item where the vocabulary can express it.
+
+So the two limits sit at different levels and respond to different remedies.
+Search depth governs whether an individual boundary can be \emph{placed}; the
+vocabulary governs whether the analysis can be \emph{expressed} as morphological
+units. For 139 of 162 items the gold pieces are not vocabulary entries at all --
+\texttt{gaw}, \texttt{funs}, \texttt{teng}, \texttt{edw} and similar stems and
+extensions are absent -- so even a path carrying every gold cut reaches it
+through sub-morphemic pieces rather than by representing the morphemes. Placing
+a cut and representing a morpheme are not the same achievement, and a boundary
+metric does not distinguish them.
+
+This also bounds the oracle. Its macro F1 of 0.7913 is not short of 1.0 only
+because selection is imperfect; for most items no candidate at any depth
+carries the full gold analysis.
+
+The consequence is that ``absent from every candidate'' was always a statement
+about truncating $n$-best at the registered 16, not about reach. For individual
+boundary placement the failure is selection at two levels -- which candidate is
+ranked first, and how far the list is enumerated -- with no availability
+problem. For the complete analysis the binding constraint is the vocabulary. Enumerating further
+enlarges the candidate set; it supplies no criterion for choosing within it,
+and the compatibility signal tested here is not such a criterion
+(\S\ref{sec:oracle-not-target}).
+
+The oracle gap invites a further misreading. The gold-selected oracle reaches
+macro F1 0.7913 against Unigram's 0.5551, and that gap is often treated as
+headroom a better selector could capture. Union availability does not establish
+that all desired cuts coexist in one candidate, and the oracle attains part of
+its score by cutting where gold does not.
+
+\subsection{Limits of unconstrained oracle distillation}
+\label{sec:oracle-not-target}
+
+Of the 125 paths the oracle changes, \textbf{31 introduce} at least one
+boundary absent from gold, \textbf{17 retain} non-gold boundaries they inherit
+from the Unigram top-1 without adding any, and 77 add no non-gold boundary at
+all. Only the first group is a new error attributable to selection. A path in either of the first two groups can
+score higher than Unigram while containing a cut the rubric rejects, so
+unconstrained distillation of the oracle would teach that behaviour.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\begin{tabular}{ll}
+\toprule
+\multicolumn{2}{l}{\textbf{Selection recovers an available boundary}} \\
+gold    & \texttt{ndi+ku+tsitsimuts+e+ni} \\
+Unigram & \texttt{ndiku+tsitsimuts+eni} \hfill (0.667) \\
+oracle  & \texttt{ndi+ku+tsitsimuts+e+ni} \hfill (1.000) \\
+\midrule
+\multicolumn{2}{l}{\textbf{Oracle \emph{introduces} non-gold cuts}} \\
+gold    & \texttt{wo+lonjez+edw+a} \\
+Unigram & \texttt{wo+lonjezedwa} \hfill (0.500) \\
+oracle  & \texttt{wo+lo+nje+z+edwa} \hfill (0.571) \\
+\midrule
+\multicolumn{2}{l}{\textbf{Oracle \emph{retains} inherited non-gold cuts}} \\
+gold    & \texttt{A+na+wa+pitikits+a+be} \\
+Unigram & \texttt{Ana+wa+pi+ti+ki+tsa+be} \hfill (0.545) \\
+oracle  & \texttt{A+na+wa+pi+ti+ki+tsa+be} \hfill (0.667) \\
+\bottomrule
+\end{tabular}
+\caption{Segmentations with strict boundary F1. Items were selected by
+published partition rules -- longest surface per partition, ties by item id --
+not by inspection. BPE is absent because its per-item predictions were not
+stored, and the reconstruction in Table~\ref{tab:morphology} supplies
+aggregates rather than a path comparable to these.}
+\label{tab:examples}
+\end{table}
+
+Table~\ref{tab:examples} separates the two. In \texttt{wolonjezedwa} the oracle
+gains the gold boundary before \texttt{edw} and also splits the stem
+\texttt{lonjez} into \texttt{lo+nje+z}, two cuts gold does not contain. Boundary
+F1 rises from 0.500 to 0.571 because the metric credits the recovered gold
+boundary more than it penalises the two added ones. We do not claim the analysis
+is linguistically worse: this project has no independent utility function over
+segmentations, and the rubric records only agreement with gold. What the case
+shows is that the objective being optimised can be improved by adding cuts the
+rubric does not sanction, which is what unconstrained distillation would
+reward.
+
+\texttt{Anawapitikitsabe} differs. The oracle adds only the
+offset after \texttt{A}, which \emph{is} gold; the syllable-shaped
+\texttt{pi+ti+ki+tsa} was already in the Unigram top-1 and is merely carried
+along. The path contains unsupported cuts, but selection did not create them.
+Conflating the two inflates the apparent rate at which oracle selection
+introduces new errors.
+
+The compatibility signal does not identify the better alternatives either: it is
+higher for the better-F1 candidate in only 41 of 115 comparable items and equal
+in 73, and all 112 disputed offsets in the equal group have zero recorded
+strength. This closes V1 specifically. It does not show that morphology-oriented
+reranking in general cannot work.
+
+\section{Discussion}
+\label{sec:discussion}
+
+Three consequences follow for work that evaluates tokenizers against
+morphological annotation.
+
+First, \textbf{an aggregate boundary F1 conflates two failures with different
+remedies}. Reporting availability separately costs one pass over a stored
+$n$-best list and tells a reader whether to change the vocabulary or the
+scoring rule.
+
+Second, \textbf{enumeration depth is inexpensive to report and is easily
+mistaken for a vocabulary limit}. Every boundary we first recorded as absent
+from the candidate set was present at a larger $n$-best size, and none was
+impossible under the vocabulary. Reporting only ``absent from the $n$-best list'' supports an inference to a
+vocabulary problem that the data may not license. Reporting the depth at which boundaries appear costs one pass over a
+frozen model and distinguishes a vocabulary fix from a search or scoring fix.
+
+Third, \textbf{morphological faithfulness and efficient language modelling
+should not be assumed to be one objective}. Our intervention was inert on the
+instrument and indistinguishable from noise downstream, so it contributes no
+evidence that the two co-vary -- which is itself a reason to stop treating them
+as interchangeable.
+
+We draw these from one conservative instrument for one language, annotated by
+one speaker. They are claims about how to report tokenizer evaluations, not
+about Bantu or African languages in general, and nothing here licenses
+extrapolation beyond Chichewa.
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+On a conservative Chichewa instrument, Unigram aligns better with grammatical
+boundaries than BPE and still undersegments substantially, and that ordering
+holds under both the registered scorer and a stricter one. None of its 292
+missed boundaries is individually a vocabulary limitation: 243 are already
+among the 16 stored candidates and the remaining 49 appear by $n$-best 256, so
+at that level the failure is selection -- rank within the enumerated list, and
+how far it extends. The whole analysis is a different matter: gold is
+expressible for 23 of 162 items and deeper enumeration does not help, so there
+the vocabulary binds. Unconstrained distillation of a gold-selected oracle is
+not a remedy either, because 31 of its higher-scoring paths introduce cuts the
+rubric does not sanction. A pre-registered
+train-only reranker changed no development segmentation and did not improve
+primary validation BPC, by a margin smaller than seed noise. We report the
+negative result under the locks that were fixed before it was obtained.
+
+\section*{Limitations}
+
+The instrument has \textbf{one annotator}, 162 diagnostically selected items,
+and a Bible-heavy domain mix. There is no human--human agreement estimate, so
+we cannot separate annotator idiosyncrasy from language fact. Scores do not
+estimate accuracy on running Chichewa text.
+
+All morphology numbers are \textbf{development} evidence. The morphology
+holdout was never opened, so nothing here is confirmatory.
+
+The registered macro metrics use \textbf{conditional denominators}; the strict
+audit in Table~\ref{tab:morphology} quantifies the effect for Unigram
+($0.5551 \rightarrow 0.5222$). BPE has no archived per-item predictions, so its
+strict row is reconstructed rather than retrieved; the controls are in
+\S\ref{sec:scoring} and the registered aggregate remains the registered result.
+The audit is post-hoc and informed by known limitations, not independently
+pre-registered.
+
+The language models are \textbf{small decoders on a small corpus with three
+seeds}. As \S\ref{sec:lm} states, the primary comparison cannot resolve
+differences at the observed scale. Because the intervention changed no
+segmentation, the study does not establish what a \emph{successful} morphology
+intervention would do downstream.
+
+Positional bins are \textbf{coordinate heuristics}, not grammatical categories,
+and the 31 extra-cut cases are mechanical comparisons against the rubric rather
+than fresh native-speaker judgements.
+
+Two analyses here are \textbf{exploratory and post-hoc}, not pre-registered,
+and introduce no success criterion. The $n$-best depth curve
+(Table~\ref{tab:depth}) re-encodes development words with the frozen model at
+sizes the registered experiment did not use. The strict BPE row
+(Table~\ref{tab:morphology}) is \emph{reconstructed} rather than retrieved,
+because per-item BPE predictions were never stored; its controls are reported
+in \S\ref{sec:scoring}, and the registered BPE aggregate remains the registered
+result. A boundary appearing at some enumeration depth does not mean a usable
+selector would choose it, and enumerating further supplies no criterion for
+choosing within the larger set.
+
+Finally, protected test artifacts were previously present in public version
+control and were removed in a version-control history rewrite; caches may
+retain copies, and the source texts are public. ``Locked'' names a procedural
+evaluation restriction, not a confidentiality guarantee. Any confirmatory study
+must account for that exposure rather than assume an unseen test set. Frozen
+split verification also hashes the test partition for integrity, so ``not
+evaluated'' is the accurate claim rather than ``never read''.
+
+\section*{Ethics statement}
+
+Chichewa is a low-resource language whose speakers are under-served by language
+technology. The annotation was performed by a native speaker and credited; the
+project does not present computational assistance as a second human annotator.
+Source texts are religious and encyclopedic material whose domain skew is
+documented rather than hidden, and the resulting instrument should not be
+treated as representative of contemporary spoken Chichewa. We release negative
+results so that effort is not silently duplicated.
+
+\bibliography{references_v0_5}
+
+\appendix
+
+\section{Reproducibility details}
+\label{sec:repro}
+
+All values below are read from the frozen configuration and result files, not
+restated from memory.
+
+\paragraph{Corpus and splits.}
+Chichewa text from Bible and Wikipedia sources, partitioned once and frozen.
+The training partition holds 4{,}661{,}047 characters over 37{,}248 lines
+(642{,}903 whitespace tokens); validation holds 639{,}767 characters over
+5{,}258 lines (88{,}843 tokens). A test partition exists and is procedurally
+locked: no test metric appears in this paper. Split integrity is enforced by a
+checksum manifest verified before every run. Source texts carry their own
+licences and are not redistributed with the code; the annotation layer and the
+analysis code are released separately (\S\ref{sec:repro-release}).
+
+\paragraph{Tokenizers.}
+SentencePiece 0.2.0, trained on the training partition only, with identity
+normalization. Vocabulary size 8000 for both BPE and Unigram; the character
+tokenizer is an efficiency diagnostic. The Unigram vocabulary contains 909
+single-character pieces. Candidate lists are the $n$ highest-scoring
+segmentations under the unigram model, ordered by score; the registered
+experiment uses $n{=}16$.
+
+\paragraph{Language models.}
+Decoder-only Transformers, 4 layers, 4 heads, context length 256, learned
+positional encodings, pre-layer-norm, tied embeddings, dropout 0.1. The
+parameter-matched track holds total parameters within $\pm5\%$ of the character
+model by adjusting width: $d_{\mathrm{model}}{=}256$, $d_{\mathrm{ff}}{=}1024$
+for the character model and $d_{\mathrm{model}}{=}192$,
+$d_{\mathrm{ff}}{=}768$ for the 8000-piece models, giving 3{,}364{,}992
+parameters in the primary condition.
+
+\paragraph{Training.}
+AdamW, learning rate $3\times10^{-4}$, $\beta=(0.9, 0.95)$, weight decay 0.1,
+gradient clipping 1.0, 50 warmup steps, cosine schedule, micro-batch 16 with 2
+gradient-accumulation steps, bfloat16 mixed precision. Lines are packed in
+order with an end-of-sequence token between them. The primary budget is fixed
+characters: a target of $4\times10^{6}$ original characters with a cap of 8000
+optimizer steps. Seeds are 42, 1337 and 2026. In the primary condition runs
+average 3932 optimizer updates and 108 seconds each on a single consumer GPU,
+so the full three-seed primary comparison is minutes rather than hours; the
+hardware is reported for context and is not a performance claim.
+
+\paragraph{Metrics.}
+The primary metric is validation bits-per-character, which is comparable across
+tokenizers; token perplexity is not and is not reported. Morphology metrics are
+boundary precision, recall and F1 over internal character offsets, plus exact
+piece-list match. The registered scorer averages each metric over items where
+it is defined; the strict evaluator
+(\texttt{strict-internal-boundary-v0.1}) removes empty pieces, requires exact
+surface reconstruction, counts only strictly internal offsets, and reports every
+metric over all 162 items. Both appear in Table~\ref{tab:morphology} and must
+not be compared cell by cell across the rule.
+
+\paragraph{Environment.}
+Python 3.12.3, SentencePiece 0.2.0, PyTorch 2.11.0+cu128, NumPy 2.5.1. The
+exact pins are in the released requirements file.
+
+\section{Released artifacts}
+\label{sec:repro-release}
+
+The release contains the frozen result files behind every table, the annotation
+policy and adjudication records, the evaluation and diagnostic scripts, and a
+checker that re-verifies each table value against the frozen artifacts and
+fails on any mismatch. Reviewers can therefore reproduce every number in this
+paper without retraining a model. Reproducing the original tokenizer and
+language-model training additionally requires the corpus, which is distributed
+under its sources' terms.
+
+
+\end{document}

@@ -34,12 +34,12 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-V03 = ROOT / "docs/research/papers/v0_4"
+V03 = ROOT / "docs/research/papers/v0_5"
 FIGURES = ROOT / "data/reports/figures/paper_v0_2"
 
 VERSIONS = {
-    "author": V03 / "unigram_undersegments_chichewa_v0_4.tex",
-    "anonymous": V03 / "anonymous/unigram_undersegments_chichewa_v0_4_anon.tex",
+    "author": V03 / "unigram_undersegments_chichewa_v0_5.tex",
+    "anonymous": V03 / "anonymous/unigram_undersegments_chichewa_v0_5_anon.tex",
 }
 STYLE_FILES = ("acl.sty", "acl_natbib.bst")
 
@@ -67,7 +67,7 @@ def build(name: str, source: Path, styles: Path, max_pages: int) -> dict:
         work = Path(td)
         for style in STYLE_FILES:
             shutil.copy2(styles / style, work / style)
-        shutil.copy2(source.parent / "references_v0_4.bib", work / "references_v0_4.bib")
+        shutil.copy2(source.parent / "references_v0_5.bib", work / "references_v0_5.bib")
 
         figures = work / "data/reports/figures/paper_v0_2"
         figures.mkdir(parents=True)

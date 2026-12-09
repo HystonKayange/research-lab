@@ -36,6 +36,7 @@ SUPPLEMENT = ROOT / "data/reports/paper_v0_3_supplement.json"
 AUDIT = ROOT / "data/reports/morphology_evaluator_audit_v0_1.json"
 BPE_RECON = ROOT / "data/reports/bpe_strict_reconstruction_v0_1.json"
 DEPTH = ROOT / "data/reports/boundary_availability_depth_v0_1.json"
+JOINT = ROOT / "data/reports/gold_joint_realizability_v0_1.json"
 GOLD_SHA = "73b948d782b6e979814de051ffad315ca282cbff5fc7f8c5de15b0c864852f67"
 
 PRIMARY = "parameter_matched_x_fixed_characters"
@@ -349,6 +350,38 @@ def check_depth_table(rows: dict[str, list[list[str]]]) -> list[str]:
     return checked
 
 
+def check_joint_table() -> list[str]:
+    """If the paper reports joint realizability, it must match the artifact."""
+    if not JOINT.is_file():
+        return []
+    body = " ".join(PAPER.read_text(encoding="utf-8").split())
+    joint = json.loads(JOINT.read_text(encoding="utf-8"))
+    rep = joint["vocabulary_representability"]
+    curve = {c["nbest_size"]: c["complete_gold_realised"] for c in joint["joint_realizability_by_depth"]}
+    n = joint["n_items"]
+    if f"{curve[16]} / {n}" not in body and f"{curve[16]} of {n}" not in body:
+        return []  # the paper does not report this analysis
+    checked = []
+    for size in (16, 32, 512):
+        printed = f"{curve[size]} / {n}"
+        require(
+            printed in body or f"{curve[size]} of {n}" in body,
+            f"joint table n={size}: paper does not show {printed}",
+        )
+        checked.append(f"joint/n{size}")
+    require(
+        f"{rep['complete_gold_pieces_in_vocabulary']} / {n}" in body
+        or f"{rep['complete_gold_pieces_in_vocabulary']} of {n}" in body,
+        "paper must report how many gold segmentations the vocabulary can express",
+    )
+    require(
+        "exploratory" in body.lower(),
+        "the joint analysis must be labelled exploratory",
+    )
+    checked.append("joint/vocabulary_representability")
+    return checked
+
+
 def check_citations() -> list[str]:
     tex = PAPER.read_text(encoding="utf-8")
     bib = BIB.read_text(encoding="utf-8")
@@ -436,6 +469,7 @@ def main(argv: list[str] | None = None) -> int:
     checked += check_examples(supp)
     checked += check_bpe_reconstruction(rows)
     checked += check_depth_table(rows)
+    checked += check_joint_table()
     checked += check_citations()
     checked += check_provenance()
 
