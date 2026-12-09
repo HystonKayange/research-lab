@@ -85,11 +85,17 @@ def anonymize(tex: str) -> str:
     # identify the authors from it. Withhold it for review and restore it in
     # the camera-ready, where it is useful provenance.
     tex = re.sub(
-        r"SHA-256\s*\n?\\texttt\{[0-9a-f]{64}\}",
+        r"SHA-256\s*\n?\\texttt\{[0-9a-f\\allowbreak{}\s]{64,}\}",
         "SHA-256 withheld during anonymous review; it identifies a public "
         "repository. It will be restored in the camera-ready",
         tex,
     )
+
+    # Review mode: the ACL class anonymises and adds the line numbers
+    # reviewers cite. The source builds as a preprint instead.
+    if r"\usepackage[preprint]{acl}" not in tex:
+        raise SystemExit("source should use the preprint option")
+    tex = tex.replace(r"\usepackage[preprint]{acl}", r"\usepackage[review]{acl}")
 
     header = (
         "% ANONYMOUS REVIEW COPY -- generated, do not edit.\n"

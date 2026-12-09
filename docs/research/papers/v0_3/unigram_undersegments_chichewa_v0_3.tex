@@ -11,7 +11,9 @@
 % vendored here. See README.md in this directory.
 
 \documentclass[11pt]{article}
-\usepackage[review]{acl}
+% preprint: named authors, no line numbers. The anonymous review copy is
+% generated with [review], which anonymises and adds line numbers.
+\usepackage[preprint]{acl}
 \usepackage{times}
 \usepackage{latexsym}
 \usepackage{booktabs}
@@ -172,7 +174,7 @@ resolved. Final gold has zero surface-reconstruction failures.
 
 The active gold file is content-addressed, so the instrument behind every
 number below is identifiable rather than merely named.\footnote{SHA-256
-\texttt{73b948d782b6e979814de051ffad315ca282cbff5fc7f8c5de15b0c864852f67}. Every
+\texttt{73b948d782b6e979\allowbreak{}814de051ffad315c\allowbreak{}a282cbff5fc7f8c5\allowbreak{}de15b0c864852f67}. Every
 table in this paper is checked against frozen result files by a script in the
 accompanying repository, which reads no corpus, holdout, or test data.}
 
@@ -205,13 +207,17 @@ vocabulary enters this estimate.
 The compatibility of a segmentation is the strength-weighted agreement between
 its boundaries and the estimated strengths,
 \begin{equation}
-\mathrm{compat}(S,w) = \frac{1}{n-1}
-\left( \sum_{i \in B(S)} \sigma(w,i) - \sum_{i \notin B(S)} \sigma(w,i) \right),
+\begin{split}
+\mathrm{compat}(S,w) = \frac{1}{n-1} \Bigg( &\sum_{i \in B(S)} \sigma(w,i) \\
+&- \sum_{i \notin B(S)} \sigma(w,i) \Bigg),
+\end{split}
 \end{equation}
 which lies in $[-1,1]$. Candidates are reranked by
 \begin{equation}
-\mathrm{score}(S \mid w) = \log p_{\mathrm{uni}}(S \mid w) + \lambda \cdot
-\mathrm{compat}(S,w),
+\begin{split}
+\mathrm{score}(S \mid w) = \ &\log p_{\mathrm{uni}}(S \mid w) \\
+&+ \lambda\,\mathrm{compat}(S,w),
+\end{split}
 \label{eq:rerank}
 \end{equation}
 over the Unigram $n$-best list with $n{=}16$, the default segmentation
@@ -260,6 +266,7 @@ is not substituted into any criterion.
 \begin{table}[t]
 \centering
 \small
+\setlength{\tabcolsep}{3.5pt}
 \begin{tabular}{lrrrrr}
 \toprule
 System & P & R & F1 & Exact & TPC \\
@@ -525,6 +532,5 @@ research, coding, and editorial checks; they are not counted as independent
 human annotators. The author is responsible for all scientific claims.
 
 \bibliography{references_v0_3}
-\bibliographystyle{acl_natbib}
 
 \end{document}

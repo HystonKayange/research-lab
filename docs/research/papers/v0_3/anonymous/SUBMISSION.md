@@ -53,10 +53,15 @@ submission (deadline 4 January 2027).
 
 ## Before submitting — unresolved items
 
-- [ ] **Build the PDF and check the page limit.** Not done here: no LaTeX
-      toolchain was available. The limit is 4–8 pages excluding references,
-      and Limitations/Ethics do not count at ACL-family venues. **The length is
-      currently unverified and may exceed 8 pages.**
+- [x] **Page limit — confirmed.** The anonymous PDF is **6 pages**
+      including references, inside the 4–8 limit. It builds with 0 LaTeX
+      errors, 0 undefined references, and 0 overfull boxes. Rebuild with
+      `scripts/publication/build_paper_v0_3_pdf.py`, which fails if any of
+      those regress.
+- [ ] **Cosmetic:** in the review build, line numbers overlap a few words near
+      the two display equations in §4.2. This comes from `acl.sty` loading
+      `lineno` with `mathlines`; it is not present in the preprint build.
+      Legible, but worth a look before submitting.
 - [ ] **Confirm the deadline and get the submission URL.** The workshop site
       (`africanlp.github.io/2027`) was a 41-character stub when checked; the
       dates above come from the ACL portal announcement, not the full CFP.

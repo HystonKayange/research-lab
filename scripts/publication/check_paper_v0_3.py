@@ -296,6 +296,9 @@ def check_provenance() -> list[str]:
     """
     raw = PAPER.read_text(encoding="utf-8")
     body = " ".join(raw.split())
+    # The hash carries \allowbreak so it wraps in a narrow column; strip
+    # those before matching so formatting cannot hide a changed hash.
+    body = body.replace("\\allowbreak{}", "").replace("\\allowbreak ", "")
 
     anonymous = "Anonymous Submission" in body
     if anonymous:

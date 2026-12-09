@@ -15,6 +15,8 @@
 % vendored here. See README.md in this directory.
 
 \documentclass[11pt]{article}
+% preprint: named authors, no line numbers. The anonymous review copy is
+% generated with [review], which anonymises and adds line numbers.
 \usepackage[review]{acl}
 \usepackage{times}
 \usepackage{latexsym}
@@ -207,13 +209,17 @@ vocabulary enters this estimate.
 The compatibility of a segmentation is the strength-weighted agreement between
 its boundaries and the estimated strengths,
 \begin{equation}
-\mathrm{compat}(S,w) = \frac{1}{n-1}
-\left( \sum_{i \in B(S)} \sigma(w,i) - \sum_{i \notin B(S)} \sigma(w,i) \right),
+\begin{split}
+\mathrm{compat}(S,w) = \frac{1}{n-1} \Bigg( &\sum_{i \in B(S)} \sigma(w,i) \\
+&- \sum_{i \notin B(S)} \sigma(w,i) \Bigg),
+\end{split}
 \end{equation}
 which lies in $[-1,1]$. Candidates are reranked by
 \begin{equation}
-\mathrm{score}(S \mid w) = \log p_{\mathrm{uni}}(S \mid w) + \lambda \cdot
-\mathrm{compat}(S,w),
+\begin{split}
+\mathrm{score}(S \mid w) = \ &\log p_{\mathrm{uni}}(S \mid w) \\
+&+ \lambda\,\mathrm{compat}(S,w),
+\end{split}
 \label{eq:rerank}
 \end{equation}
 over the Unigram $n$-best list with $n{=}16$, the default segmentation
@@ -262,6 +268,7 @@ is not substituted into any criterion.
 \begin{table}[t]
 \centering
 \small
+\setlength{\tabcolsep}{3.5pt}
 \begin{tabular}{lrrrrr}
 \toprule
 System & P & R & F1 & Exact & TPC \\
@@ -520,6 +527,5 @@ treated as representative of contemporary spoken Chichewa. We release negative
 results so that effort is not silently duplicated.
 
 \bibliography{references_v0_3}
-\bibliographystyle{acl_natbib}
 
 \end{document}
