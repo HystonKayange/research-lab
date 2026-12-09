@@ -80,6 +80,13 @@ jobs:
           fi
       - name: Test publication summaries
         run: /tmp/publication-venv/bin/python -m unittest discover -s tests -p test_publication_snapshot.py
+      - name: Verify the v0.3 paper tables against frozen artifacts
+        run: |
+          /tmp/publication-venv/bin/python scripts/publication/build_paper_v0_3_supplement.py
+          /tmp/publication-venv/bin/python scripts/publication/check_paper_v0_3.py
+          /tmp/publication-venv/bin/python scripts/publication/make_anonymous_submission.py
+          /tmp/publication-venv/bin/python scripts/publication/check_paper_v0_3.py docs/research/papers/v0_3/anonymous/unigram_undersegments_chichewa_v0_3_anon.tex
+          git diff --exit-code -- docs/research/papers/v0_3/anonymous/*.tex || { echo "::error::anonymous copy is stale; regenerate it"; exit 1; }
       - name: Verify committed presentation artifacts
         run: /tmp/publication-venv/bin/python scripts/publication/check_publication_release.py
       - name: Rebuild from stored reports only

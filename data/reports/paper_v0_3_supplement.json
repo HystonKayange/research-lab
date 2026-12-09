@@ -1,0 +1,293 @@
+{
+  "schema_version": "paper_v0_3_supplement",
+  "scope": "Quantities derived for the v0.3 paper from already frozen artifacts. No tokenization, model inference, candidate selection, or metric rescoring. No corpus, holdout, or LM test access.",
+  "input_files": {
+    "phase_f": "data/reports/phase_f_lm_results_v0_1.json",
+    "audit_items": "data/reports/morphology_evaluator_audit_v0_1_items.csv",
+    "audit": "data/reports/morphology_evaluator_audit_v0_1.json"
+  },
+  "input_sha256": {
+    "phase_f": "a695ba65c639d16a64f3726771e77dc4f21834c74044432c168f98269e0d5599",
+    "audit_items": "6f5a5c110d55456223bb7392a911133e1b03768de80763331d14d3e723888d23",
+    "audit": "0b015afec8ef03a9099cef33f2fa7e32d45da6afd1e3663589152f5933de8e63"
+  },
+  "lm_paired_statistics": {
+    "condition": "parameter_matched_x_fixed_characters",
+    "n_seeds": 3,
+    "seeds": [
+      42,
+      1337,
+      2026
+    ],
+    "unigram_bpc": [
+      1.4377220985956776,
+      1.436836690240743,
+      1.436624633552363
+    ],
+    "statbound_bpc": [
+      1.437744448517068,
+      1.4387623201808566,
+      1.4357002113825348
+    ],
+    "deltas_statbound_minus_unigram": [
+      2.234992139049652e-05,
+      0.0019256299401135824,
+      -0.0009244221698281319
+    ],
+    "mean_delta": 0.00034118589722531567,
+    "sd_delta": 0.0014515307581862364,
+    "stderr_delta": 0.0008380416739758452,
+    "paired_t": 0.4071228291149989,
+    "df": 2,
+    "p_two_sided": 0.7233559112713026,
+    "p_formula": "1 - |t| / sqrt(t^2 + 2)  (exact for df=2; checked against numerical integration at build time)",
+    "seed_sd_unigram": 0.000582143383736956,
+    "seed_sd_statbound": 0.001559459226725099,
+    "abs_mean_delta_over_seed_sd_unigram": 0.586085673661941,
+    "mean_delta_as_fraction_of_bpc": 0.00023741919361640242,
+    "seeds_favouring_statbound": 1,
+    "interpretation": "The mean difference is smaller than the seed-to-seed standard deviation of either system, and a paired test over three seeds does not distinguish them. This does not overturn SC1: SC1 is a pre-registered decision rule requiring a lower mean and at least two of three paired seeds improving, and it failed. The statistics bound what three seeds can resolve; they are not evidence that the systems are equivalent, and n=3 gives very low power.",
+    "not_a_claim": "No equivalence test was pre-registered or performed. Failing to reject a null is not evidence for it."
+  },
+  "worked_examples": {
+    "selection_rule": "Items are partitioned by the relationship between the Unigram top-1 path, the stored F1-selected oracle path, and gold. Within each partition the two longest surfaces are taken, ties broken by item id. No item was chosen by inspection.",
+    "paths_compared": [
+      "unigram (stored top-1)",
+      "f1_oracle (stored gold-selected path, not a deployable method)"
+    ],
+    "bpe_unavailable": "BPE per-item predictions were not stored, so BPE cannot appear in these examples. Its aggregate scores remain in the main tables.",
+    "counts": {
+      "oracle_recovers_all_gold": 10,
+      "oracle_improves_but_adds_non_gold": 45,
+      "both_miss_gold": 77
+    },
+    "examples": {
+      "oracle_recovers_all_gold": [
+        {
+          "item_id": "morph_dev_0084",
+          "surface": "ndikutsitsimutseni",
+          "gold": [
+            "ndi",
+            "ku",
+            "tsitsimuts",
+            "e",
+            "ni"
+          ],
+          "unigram": [
+            "ndiku",
+            "tsitsimuts",
+            "eni"
+          ],
+          "f1_oracle": [
+            "ndi",
+            "ku",
+            "tsitsimuts",
+            "e",
+            "ni"
+          ],
+          "unigram_strict_f1": 0.6666666666666666,
+          "oracle_strict_f1": 1.0,
+          "gold_missed_by_unigram": [
+            3,
+            16
+          ],
+          "gold_missed_by_oracle": [],
+          "non_gold_added_by_oracle": [],
+          "selected_by": "Unigram misses at least one gold boundary; the oracle path recovers every gold boundary and adds none that are non-gold."
+        },
+        {
+          "item_id": "morph_dev_0159",
+          "surface": "ndikumenyeni",
+          "gold": [
+            "ndi",
+            "ku",
+            "menye",
+            "ni"
+          ],
+          "unigram": [
+            "ndiku",
+            "menye",
+            "ni"
+          ],
+          "f1_oracle": [
+            "ndi",
+            "ku",
+            "menye",
+            "ni"
+          ],
+          "unigram_strict_f1": 0.8,
+          "oracle_strict_f1": 1.0,
+          "gold_missed_by_unigram": [
+            3
+          ],
+          "gold_missed_by_oracle": [],
+          "non_gold_added_by_oracle": [],
+          "selected_by": "Unigram misses at least one gold boundary; the oracle path recovers every gold boundary and adds none that are non-gold."
+        }
+      ],
+      "oracle_improves_but_adds_non_gold": [
+        {
+          "item_id": "morph_dev_0197",
+          "surface": "Anawapitikitsabe",
+          "gold": [
+            "A",
+            "na",
+            "wa",
+            "pitikits",
+            "a",
+            "be"
+          ],
+          "unigram": [
+            "Ana",
+            "wa",
+            "pi",
+            "ti",
+            "ki",
+            "tsa",
+            "be"
+          ],
+          "f1_oracle": [
+            "A",
+            "na",
+            "wa",
+            "pi",
+            "ti",
+            "ki",
+            "tsa",
+            "be"
+          ],
+          "unigram_strict_f1": 0.5454545454545454,
+          "oracle_strict_f1": 0.6666666666666666,
+          "gold_missed_by_unigram": [
+            1,
+            13
+          ],
+          "gold_missed_by_oracle": [
+            13
+          ],
+          "non_gold_added_by_oracle": [
+            7,
+            9,
+            11
+          ],
+          "selected_by": "The oracle path scores higher than Unigram while introducing at least one boundary absent from gold."
+        },
+        {
+          "item_id": "morph_dev_0108",
+          "surface": "amatsamwitsidwa",
+          "gold": [
+            "a",
+            "ma",
+            "tsamwits",
+            "idw",
+            "a"
+          ],
+          "unigram": [
+            "ama",
+            "tsa",
+            "mw",
+            "itsidwa"
+          ],
+          "f1_oracle": [
+            "a",
+            "ma",
+            "tsa",
+            "mw",
+            "itsidwa"
+          ],
+          "unigram_strict_f1": 0.2857142857142857,
+          "oracle_strict_f1": 0.5,
+          "gold_missed_by_unigram": [
+            1,
+            11,
+            14
+          ],
+          "gold_missed_by_oracle": [
+            11,
+            14
+          ],
+          "non_gold_added_by_oracle": [
+            6,
+            8
+          ],
+          "selected_by": "The oracle path scores higher than Unigram while introducing at least one boundary absent from gold."
+        }
+      ],
+      "both_miss_gold": [
+        {
+          "item_id": "morph_dev_0030",
+          "surface": "sadzawathandizanso",
+          "gold": [
+            "s",
+            "a",
+            "dza",
+            "wa",
+            "thandiz",
+            "a",
+            "nso"
+          ],
+          "unigram": [
+            "sadza",
+            "wathandiza",
+            "nso"
+          ],
+          "f1_oracle": [
+            "sa",
+            "dza",
+            "wa",
+            "thandiza",
+            "nso"
+          ],
+          "unigram_strict_f1": 0.5,
+          "oracle_strict_f1": 0.8,
+          "gold_missed_by_unigram": [
+            1,
+            2,
+            7,
+            14
+          ],
+          "gold_missed_by_oracle": [
+            1,
+            14
+          ],
+          "non_gold_added_by_oracle": [],
+          "selected_by": "Both the Unigram path and the oracle path miss at least one gold boundary, so the miss is not merely a selection failure."
+        },
+        {
+          "item_id": "morph_dev_0131",
+          "surface": "linatsimikiziranso",
+          "gold": [
+            "li",
+            "na",
+            "tsimikizir",
+            "a",
+            "nso"
+          ],
+          "unigram": [
+            "lina",
+            "tsimikizira",
+            "nso"
+          ],
+          "f1_oracle": [
+            "li",
+            "na",
+            "tsimikizira",
+            "nso"
+          ],
+          "unigram_strict_f1": 0.6666666666666666,
+          "oracle_strict_f1": 0.8571428571428571,
+          "gold_missed_by_unigram": [
+            2,
+            14
+          ],
+          "gold_missed_by_oracle": [
+            14
+          ],
+          "non_gold_added_by_oracle": [],
+          "selected_by": "Both the Unigram path and the oracle path miss at least one gold boundary, so the miss is not merely a selection failure."
+        }
+      ]
+    }
+  },
+  "registered_outcomes_unchanged": true
+}
