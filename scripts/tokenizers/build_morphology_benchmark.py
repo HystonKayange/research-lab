@@ -644,7 +644,10 @@ def main(argv: list[str] | None = None) -> int:
             "payload_sha256": sealed["sha256"],
         },
         "overlap_dev_holdout_surfaces": 0,
-        "test_split_accessed": False,
+        # See D-0024: frozen-split verification hashes test/*, so the test split
+        # is read for integrity. No benchmark item is drawn from it.
+        "test_split_used_as_item_source": False,
+        "test_split_files_hashed_by_freeze_verification": True,
         "fake_gold_morphology": False,
         "research_config": str(research_cfg_path.relative_to(root))
         if research_cfg_path.is_relative_to(root)
