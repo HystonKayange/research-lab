@@ -62,28 +62,10 @@ class TestStrataAndSchema(unittest.TestCase):
         self.assertEqual(sha256_text(raw), sealed["sha256"])
 
 
-class TestHoldoutLock(unittest.TestCase):
-    def test_release_refused_without_flags(self) -> None:
-        rc = rel.main(["--repo-root", str(REPO), "--status-only"])
-        # status-only ok even if missing
-        self.assertIn(rc, (0, 1))
-        rc2 = rel.main(["--repo-root", str(REPO)])
-        self.assertEqual(rc2, 2)
-
-    def test_locked_manifest_hides_surfaces_if_present(self) -> None:
-        man = REPO / "data/research/morphology_benchmark_v0.1/locked/holdout_manifest.json"
-        if not man.is_file():
-            self.skipTest("benchmark not built")
-        m = json.loads(man.read_text(encoding="utf-8"))
-        self.assertTrue(m.get("release_blocked"))
-        self.assertIn("n_items", m)
-        self.assertIn("category_distribution_candidate_strata", m)
-        # no surface_form list
-        self.assertNotIn("surface_forms", m)
-        for ref in m.get("line_refs_only") or []:
-            self.assertIn("surface_sha256", ref)
-            self.assertNotIn("surface_form", ref)
-
+class TestDevelopmentSetShape(unittest.TestCase):
+    # The holdout-lock tests that read data/research/.../locked/ now live in
+    # tests/restricted/restricted_test_holdout_lock.py and run only on explicit
+    # opt-in. See CLAUDE.md and decision log D-0021, D-0022.
     def test_dev_size_and_null_gold_if_present(self) -> None:
         path = (
             REPO
@@ -102,13 +84,6 @@ class TestHoldoutLock(unittest.TestCase):
             self.assertIsNone(r.get("human_segments"))
             self.assertNotEqual(r.get("split"), "test")
             self.assertTrue(str(r["item_id"]).startswith("morph_dev_"))
-
-    def test_release_blocked_file(self) -> None:
-        p = REPO / "data/research/morphology_benchmark_v0.1/locked/RELEASE_BLOCKED"
-        if not p.is_file():
-            self.skipTest("not built")
-        text = p.read_text(encoding="utf-8")
-        self.assertIn("LOCKED", text.upper())
 
 
 class TestBoundaryEval(unittest.TestCase):

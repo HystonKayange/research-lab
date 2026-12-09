@@ -70,9 +70,21 @@ def research_boundaries(incident: dict) -> dict:
         "morphology_holdout_accessed": True,
         "morphology_holdout_metadata_accessed": True,
         "holdout_payload_decoded": False, "holdout_evaluation_run": False, "holdout_released": False,
+        # "lm_test_accessed" means: used as an evaluation input, or read to obtain
+        # an LM-test metric. It deliberately excludes the integrity read performed
+        # by verify_frozen_split, which hashes every checksums.json entry and so
+        # touches test/* on any freeze-verifying code path. See D-0024.
         "lm_test_accessed": False, "lm_bpc_accessed": False,
+        "lm_test_access_definition": (
+            "Used as an evaluation input or to obtain an LM-test metric. Excludes "
+            "integrity hashing by frozen-split verification."
+        ),
         "morphology_holdout_status": "LOCKED / METADATA READ DURING PRIOR VALIDATION; PAYLOAD NOT DECODED",
-        "lm_test_status": "LOCKED / UNTOUCHED",
+        "lm_test_status": (
+            "LOCKED / NOT EVALUATED. Not a claim that its files were never read: "
+            "frozen-split verification hashes them, and the prior validation "
+            "session ran a freeze-verifying dry-run (D-0024)."
+        ),
         "validation_incident_record": INPUTS["validation_incident"],
         "audit_runner_scope": {
             "tokenizer_or_model_invoked": False, "candidate_generation_or_reselection": False,
@@ -323,7 +335,9 @@ def render_markdown(audit: dict) -> str:
               "The fixed-input audit runner performs no tokenizer/model invocation, candidate generation/reselection, "
               "corpus evaluation, LM BPC, or restricted-file access. This runner-specific statement does not erase "
               "the broader validation incident above. Morphology holdout remains **LOCKED**, with metadata read "
-              "during prior validation and payload not decoded. LM test remains **LOCKED / UNTOUCHED**. "
+              "during prior validation and payload not decoded. LM test remains **LOCKED and not evaluated**; "
+              "that is not a claim its files were never read, because frozen-split verification hashes them and "
+              "the prior validation session ran a freeze-verifying dry-run (D-0024). "
               "Original scoring code, source annotations, policies, Phase-C outputs, λ*=0.25, and success criteria are unchanged. "
               "Historical self-review exact agreement 0.52 and boundary F1 0.841 are preserved, not recomputed. "
               "Historical SC4 remains NOT MET. No Phase C/F rerun or successor tokenizer.", "",
@@ -368,7 +382,8 @@ def main() -> None:
     require(hashes() == audit["provenance"]["inputs_before"], "Inputs changed while publishing audit artifacts")
     print(f"{'Verified' if args.check else 'Wrote'} {len(outputs)} audit artifacts; 162 items, seven stored paths; "
           "zero reconstruction failures. Runner: no model/candidate generation or restricted-file access. "
-          "Session: prior holdout metadata read documented; payload not decoded; LM test untouched.")
+          "Session: prior holdout metadata read documented; payload not decoded; LM test not evaluated "
+          "(freeze verification hashes its files; see D-0024).")
 
 
 if __name__ == "__main__":

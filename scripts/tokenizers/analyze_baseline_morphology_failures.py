@@ -616,7 +616,11 @@ def main(argv: list[str] | None = None) -> int:
         "tool": {"name": TOOL_NAME, "version": TOOL_VERSION},
         "generated_at": utc_now_iso(),
         "frozen_split_verified": bool(freeze.get("frozen")),
-        "test_split_accessed": False,
+        # Not "accessed: false". verify_frozen_split hashes every entry in the
+        # split's checksums.json, and that file lists test/*. The test split is
+        # read for integrity only, never as analysis input. See D-0024.
+        "test_split_used_as_analysis_input": False,
+        "test_split_files_hashed_by_freeze_verification": True,
         "n_words_analyzed": n,
         "n_bpe_unigram_disagree": n_disagree,
         "segmentation_disagreement_rate": n_disagree / n if n else None,
@@ -779,8 +783,10 @@ def main(argv: list[str] | None = None) -> int:
         "",
         "## Safety",
         "",
-        "- Splits: train + validation only",
-        "- LM test split: **not accessed**",
+        "- Analysis inputs: train + validation only",
+        "- LM test split: **not used as analysis input**. Its files are hashed by"
+        " frozen-split verification, so this is not a claim that they were never"
+        " read (decision log D-0024).",
         "- Human gold morphology: **not generated**",
         "- Recurring strings are **not** called morphemes without human validation",
         "",

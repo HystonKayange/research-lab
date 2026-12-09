@@ -535,8 +535,10 @@ def render_report(
         "",
         "## Scope",
         "",
-        "- Splits used: **train**, **validation** only",
-        "- LM **test** split: **not accessed**",
+        "- Splits used as audit input: **train**, **validation** only",
+        "- LM **test** split: **not used as audit input**. Frozen-split"
+        " verification hashes its files, so this is not a claim that they were"
+        " never read (decision log D-0024).",
         "- Hybrid tokenizer implementation: **not in this phase**",
         "- Human morphology labels: **not invented** (`human_*` fields null)",
         "",
@@ -907,7 +909,10 @@ def main(argv: list[str] | None = None) -> int:
         "n_morphology_probes": len(probes),
         "thresholds": THRESH,
         "stems_surface_keys": list(stems),
-        "test_split_accessed": False,
+        # See D-0024: frozen-split verification hashes test/*, so the test split
+        # is read for integrity. It is never an audit input.
+        "test_split_used_as_audit_input": False,
+        "test_split_files_hashed_by_freeze_verification": True,
         "hybrid_tokenizer_implemented": False,
         "lm_validation_linkage": lm_snippet,
         "stats": stats,
@@ -942,7 +947,8 @@ def main(argv: list[str] | None = None) -> int:
             "generated_at": meta["generated_at"],
             "output_dir": str(out_dir.relative_to(root)) if out_dir.is_relative_to(root) else str(out_dir),
             "n_candidates": len(candidates),
-            "test_split_accessed": False,
+            "test_split_used_as_audit_input": False,
+            "test_split_files_hashed_by_freeze_verification": True,
             "stats_summary": {
                 "n_words_compared": stats["n_words_compared"],
                 "n_bpe_unigram_disagree_in_pool": stats.get("n_bpe_unigram_disagree_in_pool"),

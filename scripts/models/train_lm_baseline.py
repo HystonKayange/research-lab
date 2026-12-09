@@ -318,7 +318,8 @@ def confirm_or_abort(plan: dict[str, Any], *, yes: bool) -> bool:
         "output_dir",
         "device",
         "exists",
-        "test_set_inaccessible_during_training",
+        "test_split_used_for_training_or_evaluation",
+        "test_split_files_hashed_by_freeze_verification",
     ):
         print(f"  {k}: {plan.get(k)}")
     if yes:
@@ -506,7 +507,11 @@ def main(argv: list[str] | None = None) -> int:
         ),
         "device": device_s,
         "exists": run_dir.exists() and any(run_dir.iterdir()) if run_dir.exists() else False,
-        "test_set_inaccessible_during_training": True,
+        # The test split is not a training or evaluation input here. It is not
+        # inaccessible: verify_frozen_split hashes every checksums.json entry,
+        # and that file lists test/*. See decision log D-0024.
+        "test_split_used_for_training_or_evaluation": False,
+        "test_split_files_hashed_by_freeze_verification": True,
         "gpu": torch.cuda.get_device_name(0) if torch.cuda.is_available() else None,
     }
     if args.dry_run_plan:
@@ -982,7 +987,8 @@ def main(argv: list[str] | None = None) -> int:
         "val_input": str(val_path.relative_to(root)),
         "val_input_sha256": sha256_file(val_path),
         "test_evaluated_during_training": False,
-        "test_set_inaccessible_during_training": True,
+        "test_split_used_for_training_or_evaluation": False,
+        "test_split_files_hashed_by_freeze_verification": True,
         "tokenizer_verification": tok_info,
         "split_verification": {"frozen": True, "n_checksums": split_info["n_ok"]},
         "data_packing": {

@@ -12,6 +12,12 @@ from unittest import mock
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "scripts" / "models"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from _tmp_repo import (  # noqa: E402
+    lm_repo_without_test_split,
+    write_canary_acceptance,
+)
 
 import matrix_common as mc  # noqa: E402
 from matrix_common import (  # noqa: E402
@@ -109,10 +115,14 @@ class TestMatrixEnumeration(unittest.TestCase):
 
 
 class TestMatrixLauncherDryRun(unittest.TestCase):
+    """Driven against a temporary root: the launcher writes its execution plan
+    even under --dry-run, so pointing it at the real repository rewrote a
+    tracked report (D-0022)."""
+
     def test_dry_run_launches_nothing(self) -> None:
         import run_lm_baseline_matrix as launcher
 
-        with mock.patch("subprocess.run") as sp:
+        with lm_repo_without_test_split() as root, mock.patch("subprocess.run") as sp:
             rc = launcher.main(
                 [
                     "--config",
@@ -121,46 +131,70 @@ class TestMatrixLauncherDryRun(unittest.TestCase):
                     "canary",
                     "--dry-run",
                     "--repo-root",
-                    str(REPO),
+                    str(root),
                 ]
             )
             self.assertEqual(rc, 0)
             sp.assert_not_called()
+            # The plan is written; it must land in the temporary root.
+            self.assertTrue(
+                (root / "data/reports/lm_baselines_v0_1_execution_plan.md").is_file()
+            )
 
     def test_full_blocked_without_acceptance(self) -> None:
         import run_lm_baseline_matrix as launcher
 
-        # ensure acceptance file absent or false
-        acc = REPO / "data/metadata/lm_baselines_v0_1_canary_acceptance.json"
-        backup = None
-        if acc.is_file():
-            backup = acc.read_text(encoding="utf-8")
-            acc.unlink()
-        try:
-            with mock.patch("subprocess.run") as sp:
-                rc = launcher.main(
-                    [
-                        "--config",
-                        str(REPO / "configs/models/lm_baselines_v0_1_final_matrix.json"),
-                        "--stage",
-                        "full",
-                        "--repo-root",
-                        str(REPO),
-                        "--yes",
-                    ]
-                )
-                self.assertEqual(rc, 2)
-                sp.assert_not_called()
-        finally:
-            if backup is not None:
-                acc.write_text(backup, encoding="utf-8")
+        # A fresh temporary root has no acceptance record, so the earlier
+        # delete-and-restore dance on the tracked file is unnecessary. That
+        # dance lost the file on 2026-12-09 when the restore was refused.
+        with lm_repo_without_test_split() as root, mock.patch("subprocess.run") as sp:
+            acc = root / "data/metadata/lm_baselines_v0_1_canary_acceptance.json"
+            self.assertFalse(acc.exists())
+            rc = launcher.main(
+                [
+                    "--config",
+                    str(REPO / "configs/models/lm_baselines_v0_1_final_matrix.json"),
+                    "--stage",
+                    "full",
+                    "--repo-root",
+                    str(root),
+                    "--yes",
+                ]
+            )
+            self.assertEqual(rc, 2)
+            sp.assert_not_called()
+
+    def test_full_blocked_when_acceptance_is_false(self) -> None:
+        import run_lm_baseline_matrix as launcher
+
+        with lm_repo_without_test_split() as root, mock.patch("subprocess.run") as sp:
+            write_canary_acceptance(root, accepted=False)
+            rc = launcher.main(
+                [
+                    "--config",
+                    str(REPO / "configs/models/lm_baselines_v0_1_final_matrix.json"),
+                    "--stage",
+                    "full",
+                    "--repo-root",
+                    str(root),
+                    "--yes",
+                ]
+            )
+            self.assertEqual(rc, 2)
+            sp.assert_not_called()
 
 
 class TestTrainDryPlan(unittest.TestCase):
+    """lm_common.verify_frozen_split hashes every checksums.json entry, and that
+    file lists test/*. Against the real root this read the locked LM test split
+    (D-0022), so the plan is exercised with that split absent."""
+
     def test_dry_run_plan_no_train(self) -> None:
         import train_lm_baseline as train
 
-        with mock.patch("torch.cuda.is_available", return_value=False):
+        with lm_repo_without_test_split() as root, mock.patch(
+            "torch.cuda.is_available", return_value=False
+        ):
             rc = train.main(
                 [
                     "--config",
@@ -179,7 +213,7 @@ class TestTrainDryPlan(unittest.TestCase):
                     "fixed_characters",
                     "--dry-run-plan",
                     "--repo-root",
-                    str(REPO),
+                    str(root),
                 ]
             )
             self.assertEqual(rc, 0)

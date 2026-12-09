@@ -9,6 +9,38 @@ permissions:
   contents: read
 
 jobs:
+  restricted-path-guard:
+    # Keeps the research-protocol locks executable. See CLAUDE.md and decision
+    # log D-0021, D-0022: broad test discovery twice read locked material and
+    # once mutated frozen artifacts. Standard library only, so this job stays
+    # fast and has no dependency on the scientific environment.
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Python 3.12
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      - name: Guard refuses locked reads, in-tree writes, and deletions
+        run: python -m unittest discover -s tests -p test_000_restricted_guard.py
+      - name: Restricted tier stays gated without the opt-in flag
+        run: python tests/restricted/restricted_test_holdout_lock.py
+      - name: Broad discovery leaves the working tree unchanged
+        run: |
+          # Failures are expected here (missing scientific deps, one stale
+          # assertion). What must hold is that no tracked file changes.
+          python -m unittest discover -s tests || true
+          if ! git diff --quiet; then
+            echo "::error::Broad test discovery modified tracked files:"
+            git --no-pager diff --stat
+            exit 1
+          fi
+          echo "Working tree unchanged after broad discovery."
+
   publication-check:
     runs-on: ubuntu-latest
     timeout-minutes: 10

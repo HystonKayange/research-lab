@@ -260,30 +260,39 @@ class TestDocsAndCriteria(unittest.TestCase):
         ):
             self.assertIn(s, text)
 
-    def test_success_criteria_pending(self) -> None:
+    def test_proposed_success_criteria_were_superseded(self) -> None:
+        # D-0008 froze the criteria in configs/tokenizers/. The earlier proposal
+        # in configs/research/ is retained and marked superseded. This test used
+        # to assert the proposal was still pending, which went stale when the
+        # freeze landed; it now checks the supersession itself.
         cfg = json.loads(
             (
                 REPO / "configs/research/mthandizi_tokenizer_success_criteria_v0_1.json"
             ).read_text(encoding="utf-8")
         )
-        self.assertEqual(cfg["approval_status"], "proposed_pending_human_approval")
         self.assertEqual(
-            cfg["comparison_hierarchy"]["primary"]["track"], "parameter_matched"
+            cfg["approval_status"],
+            "superseded_by_configs_tokenizers_mthandizi_success_criteria_v0_1",
         )
-        self.assertEqual(
-            cfg["comparison_hierarchy"]["primary"]["budget_policy"], "fixed_characters"
+
+    def test_frozen_success_criteria_define_the_primary_comparison(self) -> None:
+        cfg = json.loads(
+            (
+                REPO / "configs/tokenizers/mthandizi_success_criteria_v0_1.json"
+            ).read_text(encoding="utf-8")
         )
-        self.assertEqual(
-            cfg["comparison_hierarchy"]["primary"]["primary_baseline"], "unigram_8000"
-        )
-        self.assertEqual(cfg["comparison_hierarchy"]["primary"]["seeds"], [42, 1337, 2026])
+        self.assertEqual(cfg["approval_status"], "frozen_pre_implementation")
+        self.assertEqual(cfg["approved_by"], "human_research_lead")
+
+        primary = cfg["comparison_hierarchy"]["primary"]
+        self.assertEqual(primary["track"], "parameter_matched")
+        self.assertEqual(primary["budget_policy"], "fixed_characters")
+        self.assertEqual(primary["primary_baseline"], "unigram_8000")
+        self.assertEqual(primary["seeds"], [42, 1337, 2026])
+
+        self.assertEqual(len(cfg["criteria"]), 9)
         for key, block in cfg["criteria"].items():
-            self.assertEqual(
-                block["status"],
-                "proposed_pending_human_approval",
-                key,
-            )
-        self.assertIsNone(cfg["approved_by"])
+            self.assertEqual(block["status"], "frozen_pre_implementation", key)
 
     def test_prior_art_ingestion_template(self) -> None:
         text = (

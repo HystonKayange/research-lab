@@ -4,7 +4,7 @@ A research record for **tokenization of Chichewa**, a low-resource Bantu languag
 
 The active goal is **not** to invent another tokenizer. It is to document what the finished experiments already show, and to support a small empirical paper / technical report.
 
-> **Finding.** Unigram has higher logged morphology F1 than BPE on the frozen Chichewa development instrument and still undersegments. Stored candidates contain all missed left-edge offsets and many missed right-edge/internal offsets, but availability is different from selecting a good complete path. StatBound V1 changes none of the development segmentations and fails the primary LM criterion. The v0.2 report discloses conditional scoring denominators, normalization warnings, and prior public test-artifact exposure.
+> **Finding.** Unigram has higher logged morphology F1 than BPE on the frozen Chichewa development instrument and still undersegments. Stored candidates contain all missed left-edge offsets and many missed right-edge/internal offsets, but availability is different from selecting a good complete path. StatBound V1 changes none of the development segmentations and fails the primary LM criterion. The v0.2 report discloses conditional scoring denominators, normalization warnings, prior public test-artifact exposure, and a post-hoc strict-evaluator audit of the same stored paths.
 
 **Status:** unpublished research repository.  
 **Direction:** D-0016 — empirical consolidation; no V2.  
@@ -48,7 +48,7 @@ Morphological faithfulness and efficient LM tokenization are **not** treated as 
 
 Unigram has higher logged development boundary F1 than BPE (0.5551 versus 0.4622), but misses 292 gold offsets. All 129 missed left-edge offsets occur somewhere in its stored candidate list. Of the 93 right-edge and 70 internal misses, 27 and 22 respectively are absent from every candidate. A gold-selected path can still omit an available boundary. StatBound's frozen λ*=0.25 changes no development segmentation and fails primary LM validation.
 
-Current working paper: [v0.2 Markdown](docs/research/papers/unigram_undersegments_chichewa_v0_2.md) · [seven-page PDF](docs/research/papers/unigram_undersegments_chichewa_v0_2.pdf). The [v0.1 draft](docs/research/papers/unigram_undersegments_chichewa_v0_1.md) is retained as a historical version; its stronger candidate-absence wording is corrected in v0.2.
+Current working paper: [v0.2 Markdown](docs/research/papers/unigram_undersegments_chichewa_v0_2.md) · [eight-page PDF](docs/research/papers/unigram_undersegments_chichewa_v0_2.pdf). The [v0.1 draft](docs/research/papers/unigram_undersegments_chichewa_v0_1.md) is retained as a historical version; its stronger candidate-absence wording is corrected in v0.2.
 
 Current data summary and figures: [publication snapshot v0.2](data/reports/publication_snapshot_v0_2.json) · [figures](data/reports/figures/paper_v0_2/). Historical T1–T3/F1–F3: [v0.1 artifacts](data/reports/paper_artifacts_v0_1.md).
 
@@ -136,6 +136,8 @@ In force:
 Unigram’s dominant logged error is **undersegmentation**: 292 false-negative boundaries versus 64 false positives. Macro P/R/F1 omit undefined values separately: Unigram uses 152/160/150 items; exact match uses 162. The frozen integrity record also flags one BPE and three Unigram empty normalized pieces despite exact surface reconstruction. Scores and rules are preserved, with these qualifications disclosed in the v0.2 paper.
 
 Source: [`data/reports/phase_c_morphology_v0_2_results.json`](data/reports/phase_c_morphology_v0_2_results.json)
+
+These are the **registered** values, scored by the frozen implementation. A separately versioned post-hoc audit (`strict-internal-boundary-v0.1`) rescored the same stored paths with fixed denominators and strictly internal offsets, placing Unigram at **0.5222** macro F1 and the gold-selected paths at 0.7897. The registered values stand as the registered result; the audit measures a scoring artefact and must not be substituted into V1's gates. BPE cannot be rescored, as per-item predictions were not stored. See the [audit report](data/reports/morphology_evaluator_audit_v0_1.md), its [specification](docs/research/MORPHOLOGY_EVALUATOR_SPEC_v0_1.md), and the [validation access-incident record](data/reports/morphology_evaluator_validation_incident_v0_1.json).
 
 ---
 
@@ -232,7 +234,7 @@ Oracle report: [`data/reports/unigram_nbest_oracle_v0_1.md`](data/reports/unigra
 - V1 changed no benchmark segmentation; the study does not establish the effect of a successful morphology intervention on LM quality
 - Small decoder LM, not a large pretrained model  
 - No multi-annotator IAA  
-- Conditional macro denominators and empty normalized-piece warnings in the frozen scorer
+- Conditional macro denominators and empty normalized-piece warnings in the frozen scorer; the post-hoc strict audit puts their size at 0.5551 → 0.5222 macro F1 for the same stored Unigram paths, cannot cover BPE, and had a holdout-metadata access incident in its own validation session
 - Prior public test-artifact exposure; procedural locks are not a confidentiality claim
 - Original archives and a proven immutable Wikipedia dump identifier are unavailable
 
@@ -260,7 +262,7 @@ The build does not tokenize text or rerun a scientific evaluation. See the [publ
 | [`scripts/tokenizers/`](scripts/tokenizers/) | Evaluation, oracle, artifact renderer |
 | [`src/tokenizers/statbound/`](src/tokenizers/statbound/) | Frozen V1 implementation |
 
-**Environment used here:** Python 3.12.3, SentencePiece 0.2.0, PyTorch 2.11.0+cu128. Hardware notes are not performance claims.
+**Environment used here:** Python 3.12.3, SentencePiece 0.2.0, PyTorch 2.11.0+cu128, NumPy 2.5.1, Matplotlib 3.11.1 — pinned exactly in [`requirements-tokenizers.txt`](requirements-tokenizers.txt). The torch wheel is not on PyPI and installs from PyTorch's CUDA 12.8 index; a CPU-only or different-CUDA host cannot install that exact build, and substituting one is an environment difference from the published runs rather than a like-for-like reproduction. Hardware notes are not performance claims.
 
 Remote: https://github.com/HystonKayange/research-lab
 
@@ -286,7 +288,7 @@ That is **not** required for this project to be finished. No successor tokenizer
 | Phase C / Phase F | Complete |
 | N-best oracle + anatomy | Complete |
 | Paper artifacts T1–T3, F1–F3 | Generated from existing results |
-| Empirical paper draft | **Working draft v0.2** (single-source Markdown + seven-page PDF) |
+| Empirical paper draft | **Working draft v0.2** (single-source Markdown + eight-page PDF) |
 | Morphology holdout | **Locked** |
 | LM test | **Locked** |
 | V2 / new tokenizer | **Not authorized** |

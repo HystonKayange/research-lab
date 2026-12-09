@@ -11,6 +11,9 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "scripts" / "tokenizers"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from _tmp_repo import morphology_repo_without_pass2  # noqa: E402
 
 import merge_annotator_a_full_200 as merge  # noqa: E402
 import measure_annotation_self_consistency as sc  # noqa: E402
@@ -110,17 +113,30 @@ class TestRemainingPrep(unittest.TestCase):
             self.assertFalse(str(r["item_id"]).startswith("morph_hold_"))
 
     def test_self_consistency_awaits_pass2(self) -> None:
-        rc = sc.main(["--repo-root", str(REPO)])
-        self.assertEqual(rc, 0)
-        rep = json.loads(
-            (
-                REPO / "data/reports/morphology_single_annotator_quality_v0_1.json"
-            ).read_text(encoding="utf-8")
-        )
-        self.assertEqual(rep["status"], "awaiting_pass2_reannotation")
-        self.assertFalse(rep["comparison_run"])
-        self.assertEqual(rep["framing"]["annotator_count"], 1)
-        self.assertFalse(rep["framing"]["human_human_iaa_claim"])
+        # Run against a temporary root where pass 2 is genuinely absent. Against
+        # the real repository this regenerated the tracked quality report on
+        # every run and then asserted a status the repository had already moved
+        # past, so it was both a write violation and stale (D-0022).
+        with morphology_repo_without_pass2() as root:
+            rc = sc.main(["--repo-root", str(root)])
+            self.assertEqual(rc, 0)
+            rep = json.loads(
+                (
+                    root / "data/reports/morphology_single_annotator_quality_v0_1.json"
+                ).read_text(encoding="utf-8")
+            )
+            self.assertEqual(rep["status"], "awaiting_pass2_reannotation")
+            self.assertFalse(rep["comparison_run"])
+            self.assertFalse(rep["pass2_present"])
+            self.assertEqual(rep["framing"]["annotator_count"], 1)
+            self.assertFalse(rep["framing"]["human_human_iaa_claim"])
+
+    def test_self_consistency_leaves_tracked_report_untouched(self) -> None:
+        tracked = REPO / "data/reports/morphology_single_annotator_quality_v0_1.json"
+        before = tracked.read_text(encoding="utf-8")
+        with morphology_repo_without_pass2() as root:
+            sc.main(["--repo-root", str(root)])
+        self.assertEqual(tracked.read_text(encoding="utf-8"), before)
 
 
 if __name__ == "__main__":

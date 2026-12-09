@@ -1,0 +1,11 @@
+# Test-runner configuration only. This repository is a research record, not a
+# distributable package: there is no [project] table and nothing here is built
+# or installed. Scientific dependencies live in requirements-tokenizers.txt.
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# tests/restricted holds the opt-in tier that touches locked material. It is
+# excluded here as well as by its directory layout and filenames, so that no
+# single mistake re-exposes it. See tests/restricted/README.md.
+norecursedirs = ["tests/restricted", ".git", ".venv*", "data", "docs"]
+python_files = ["test_*.py"]

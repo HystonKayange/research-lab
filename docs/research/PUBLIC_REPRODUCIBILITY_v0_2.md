@@ -6,7 +6,7 @@ LM-test access, weight selection, ablations, or a successor method.
 
 ## What a public checkout can reproduce
 
-- The v0.2 publication snapshot, three figures, and seven-page working paper.
+- The v0.2 publication snapshot, three figures, and eight-page working paper.
 - The sample flow and content hash of the frozen 162-item development benchmark.
 - Descriptive counts from the candidates already stored in the oracle JSON.
 - The recorded primary/secondary LM results and success-criterion outcomes.

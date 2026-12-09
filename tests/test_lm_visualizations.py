@@ -11,6 +11,9 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "scripts" / "models"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from _tmp_repo import lm_repo_without_test_split  # noqa: E402
 
 import lm_common as lc  # noqa: E402
 import plot_lm_learning_curves as plc  # noqa: E402
@@ -180,18 +183,21 @@ class TestPlotComparisons(unittest.TestCase):
 
 class TestCalibrationDryPlan(unittest.TestCase):
     def test_calibration_dry_run_plan(self) -> None:
-        rc = train.main(
-            [
-                "--config",
-                str(REPO / "configs/models/lm_baselines_v0_1.json"),
-                "--calibration-config",
-                str(REPO / "configs/models/lm_budget_calibration_v0_1.json"),
-                "--dry-run-plan",
-                "--repo-root",
-                str(REPO),
-            ]
-        )
-        self.assertEqual(rc, 0)
+        # Against the real root, verify_frozen_split hashed the locked LM test
+        # split as part of its integrity check (D-0022).
+        with lm_repo_without_test_split() as root:
+            rc = train.main(
+                [
+                    "--config",
+                    str(REPO / "configs/models/lm_baselines_v0_1.json"),
+                    "--calibration-config",
+                    str(REPO / "configs/models/lm_budget_calibration_v0_1.json"),
+                    "--dry-run-plan",
+                    "--repo-root",
+                    str(root),
+                ]
+            )
+            self.assertEqual(rc, 0)
 
 
 if __name__ == "__main__":

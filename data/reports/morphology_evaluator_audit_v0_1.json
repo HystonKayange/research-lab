@@ -77668,7 +77668,7 @@
       },
       "audit_runner": {
         "path": "scripts/evaluation/audit_morphology_evaluator_v0_1.py",
-        "sha256": "5b2e5461ab99c3e3e7de00ab9ed3fa761028748f4f9cb927b34b2e094547a982"
+        "sha256": "6c744c3626857d1492025c76540c18da02f479aaeba7a199079c3ae68ecc23fb"
       },
       "original_scorer_unchanged": {
         "path": "src/tokenizers/statbound/metrics.py",
@@ -77734,7 +77734,7 @@
       },
       "audit_runner": {
         "path": "scripts/evaluation/audit_morphology_evaluator_v0_1.py",
-        "sha256": "5b2e5461ab99c3e3e7de00ab9ed3fa761028748f4f9cb927b34b2e094547a982"
+        "sha256": "6c744c3626857d1492025c76540c18da02f479aaeba7a199079c3ae68ecc23fb"
       },
       "original_scorer_unchanged": {
         "path": "src/tokenizers/statbound/metrics.py",
@@ -77774,8 +77774,9 @@
     "holdout_released": false,
     "lm_test_accessed": false,
     "lm_bpc_accessed": false,
+    "lm_test_access_definition": "Used as an evaluation input or to obtain an LM-test metric. Excludes integrity hashing by frozen-split verification.",
     "morphology_holdout_status": "LOCKED / METADATA READ DURING PRIOR VALIDATION; PAYLOAD NOT DECODED",
-    "lm_test_status": "LOCKED / UNTOUCHED",
+    "lm_test_status": "LOCKED / NOT EVALUATED. Not a claim that its files were never read: frozen-split verification hashes them, and the prior validation session ran a freeze-verifying dry-run (D-0024).",
     "validation_incident_record": "data/reports/morphology_evaluator_validation_incident_v0_1.json",
     "audit_runner_scope": {
       "tokenizer_or_model_invoked": false,
