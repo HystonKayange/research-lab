@@ -107,13 +107,15 @@ does not help if the account is not.
 
 ## Known, disclosed, not blocking
 
-- **7 of 14 references verified at source.** The CFP states: "Read every
-  reference a model suggests before you cite it." The verified seven include
-  every post-cutoff citation and every reference carrying a specific empirical
-  claim. For the remaining seven — Sennrich, both Kudo papers, Bostrom &
-  Durrett, Saleva & Lignos, Poon et al., Mchombo — bibliographic details were
-  checked for internal consistency but the papers were not opened. Under the
-  CFP's policy the named author is responsible for this; satisfy yourself
-  before submitting.
+- **All 14 references verified against ACL Anthology, arXiv or publisher
+  records**, as the CFP requires ("Read every reference a model suggests before
+  you cite it"). Verification corrected four errors: Sälevä & Lignos was cited
+  to the EACL main volume when it is the **Student Research Workshop**, and the
+  author's name lacked its diacritics; three entries were missing page numbers;
+  and Mchombo was credited for the noun-class system, which that book — a
+  syntax guide — does not cover in a dedicated treatment. Noun-class material
+  is now attributed to Msaka & Biberauer, and Mchombo to the verb-stem and
+  extension chapters it does cover. Claim support was checked individually for
+  every reference, not only bibliographic detail.
 - Three diagnostics touching published claims have no decision-log entries.
 - No inter-annotator agreement exists; none was manufactured.
