@@ -12,6 +12,9 @@ from unittest import mock
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "scripts" / "tokenizers"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from _tmp_repo import lm_repo_without_test_split  # noqa: E402
 
 import audit_tokenizer_failures as audit  # noqa: E402
 
@@ -190,12 +193,21 @@ class TestOutputsIfPresent(unittest.TestCase):
             self.assertTrue(str(c["candidate_id"]).startswith("failure_"))
         self.assertGreater(n, 0)
 
-    def test_manifest_test_not_accessed(self) -> None:
+    def test_manifest_records_test_split_not_an_audit_input(self) -> None:
         man = REPO / "data/reports/tokenizer_failure_audit_v0_1/audit_manifest.json"
         if not man.is_file():
             self.skipTest("audit not run yet")
         m = json.loads(man.read_text(encoding="utf-8"))
-        self.assertFalse(m.get("test_split_accessed"))
+        # D-0024 renamed this field to test_split_used_as_audit_input, because
+        # frozen-split verification hashes test/*. Stored manifests predating
+        # the rename carry the old key; accept either.
+        flags = [
+            m[key]
+            for key in ("test_split_used_as_audit_input", "test_split_accessed")
+            if key in m
+        ]
+        self.assertTrue(flags, "manifest must record test-split input status")
+        self.assertFalse(any(flags))
         self.assertFalse(m.get("hybrid_tokenizer_implemented"))
         self.assertIn("bpe_8000", m.get("models_loaded") or [])
         self.assertIn("unigram_8000", m.get("models_loaded") or [])
@@ -209,16 +221,19 @@ class TestDryRun(unittest.TestCase):
         exp = REPO / "data/tokenizers/chichewa_corpus_v0.1/baselines_v0.1"
         if not (exp / "bpe" / "vocab_8000" / "model.model").is_file():
             self.skipTest("tokenizers missing")
-        rc = audit.main(
-            [
-                "--config",
-                str(cfg),
-                "--repo-root",
-                str(REPO),
-                "--dry-run",
-            ]
-        )
-        self.assertEqual(rc, 0)
+        # Freeze verification hashes every checksums.json entry, test/* included,
+        # so against the real root this read the locked LM test split (D-0022).
+        with lm_repo_without_test_split() as root:
+            rc = audit.main(
+                [
+                    "--config",
+                    str(cfg),
+                    "--repo-root",
+                    str(root),
+                    "--dry-run",
+                ]
+            )
+            self.assertEqual(rc, 0)
 
 
 if __name__ == "__main__":

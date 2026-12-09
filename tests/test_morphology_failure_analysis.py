@@ -10,6 +10,9 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "scripts" / "tokenizers"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from _tmp_repo import lm_repo_without_test_split  # noqa: E402
 
 import analyze_baseline_morphology_failures as ana  # noqa: E402
 
@@ -78,7 +81,18 @@ class TestDiagnosticsHelpers(unittest.TestCase):
         if not p.is_file():
             self.skipTest("summary not generated yet")
         s = json.loads(p.read_text(encoding="utf-8"))
-        self.assertFalse(s.get("test_split_accessed"))
+        # D-0024 renamed this field: the generator now emits
+        # test_split_used_as_analysis_input, because frozen-split verification
+        # hashes test/* and so "accessed: false" was inaccurate. Stored
+        # artifacts predating the rename carry the old key. Accept either, and
+        # require that whichever is present says the split was not an input.
+        flags = [
+            s[key]
+            for key in ("test_split_used_as_analysis_input", "test_split_accessed")
+            if key in s
+        ]
+        self.assertTrue(flags, "summary must record test-split input status")
+        self.assertFalse(any(flags))
         self.assertTrue(required.issubset(s["diagnostics"].keys()))
         self.assertIn("orthographic", s["evidence_taxonomy"])
         self.assertIn("statistical", s["evidence_taxonomy"])
@@ -92,8 +106,13 @@ class TestDryRun(unittest.TestCase):
         cfg = REPO / "configs/tokenizers/baselines_v0_1.json"
         if not (REPO / "data/tokenizers/chichewa_corpus_v0.1/baselines_v0.1/bpe/vocab_8000/model.model").is_file():
             self.skipTest("tokenizers missing")
-        rc = ana.main(["--repo-root", str(REPO), "--config", str(cfg), "--dry-run"])
-        self.assertEqual(rc, 0)
+        # common.verify_frozen_split hashes every checksums.json entry, which
+        # includes test/*, so against the real root this read the locked LM test
+        # split while the script's own report records it as not accessed
+        # (D-0022). Running with that split absent makes the claim true.
+        with lm_repo_without_test_split() as root:
+            rc = ana.main(["--repo-root", str(root), "--config", str(cfg), "--dry-run"])
+            self.assertEqual(rc, 0)
 
 
 if __name__ == "__main__":

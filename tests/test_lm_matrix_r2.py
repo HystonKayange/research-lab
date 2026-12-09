@@ -12,6 +12,9 @@ from unittest import mock
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "scripts" / "models"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from _tmp_repo import lm_repo_without_test_split  # noqa: E402
 
 import matrix_common as mc  # noqa: E402
 import train_lm_baseline as train  # noqa: E402
@@ -164,7 +167,9 @@ class TestR2Budget(unittest.TestCase):
     def test_dry_run_no_train(self) -> None:
         import run_lm_baseline_matrix as launcher
 
-        with mock.patch("subprocess.run") as sp:
+        # Against the real root this rewrote the tracked execution plan from
+        # stage `canary` to `full`, despite --dry-run (D-0022).
+        with lm_repo_without_test_split() as root, mock.patch("subprocess.run") as sp:
             rc = launcher.main(
                 [
                     "--config",
@@ -173,11 +178,14 @@ class TestR2Budget(unittest.TestCase):
                     "full",
                     "--dry-run",
                     "--repo-root",
-                    str(REPO),
+                    str(root),
                 ]
             )
             self.assertEqual(rc, 0)
             sp.assert_not_called()
+            plan = root / "data/reports/lm_baselines_v0_1_execution_plan.md"
+            self.assertTrue(plan.is_file())
+            self.assertIn("full", plan.read_text(encoding="utf-8"))
 
     def test_migration_preserves_backup(self) -> None:
         import migrate_matrix_status_r2 as mig
