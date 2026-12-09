@@ -14,7 +14,11 @@ test split, and it runs no model.
 
 Usage::
 
-    python3 scripts/publication/check_paper_v0_3.py
+    python3 scripts/publication/check_paper_v0_3.py            # the source paper
+    python3 scripts/publication/check_paper_v0_3.py <path.tex> # e.g. the anonymous copy
+
+The anonymous review copy is generated from the source, so checking it as well
+confirms that anonymisation changed presentation and not numbers.
 """
 
 from __future__ import annotations
@@ -293,7 +297,21 @@ def check_provenance() -> list[str]:
     raw = PAPER.read_text(encoding="utf-8")
     body = " ".join(raw.split())
 
-    require(GOLD_SHA in body, "paper must carry the frozen benchmark SHA-256")
+    anonymous = "Anonymous Submission" in body
+    if anonymous:
+        # The hash is searchable in a public repository, so carrying it into a
+        # blind submission would defeat anonymity.
+        require(
+            GOLD_SHA not in body,
+            "anonymous copy must not carry the benchmark SHA-256: it is "
+            "searchable and identifies the authors",
+        )
+        require(
+            "SHA-256 withheld during anonymous review" in body,
+            "anonymous copy must say the hash is withheld, not drop it silently",
+        )
+    else:
+        require(GOLD_SHA in body, "paper must carry the frozen benchmark SHA-256")
 
     require(
         "no test metric is reported" in body,
@@ -317,7 +335,14 @@ def check_provenance() -> list[str]:
     return ["provenance/gold_sha", "provenance/test_claim", "provenance/annotator"]
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
+    global PAPER
+    args = list(sys.argv[1:] if argv is None else argv)
+    if args:
+        candidate = Path(args[0]).resolve()
+        require(candidate.is_file(), f"no such paper: {args[0]}")
+        PAPER = candidate
+
     for path in (PAPER, BIB, SNAPSHOT, SUPPLEMENT, AUDIT):
         require(path.is_file(), f"missing input: {path.relative_to(ROOT)}")
 
