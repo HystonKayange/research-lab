@@ -1,0 +1,79 @@
+{
+  "schema_version": "boundary_availability_depth_v0_1",
+  "analysis_type": "exploratory_post_hoc_not_registered",
+  "scope": "Development items and the frozen train-derived Unigram model only. No holdout, no LM test split, no training, no change to any registered value or reported path.",
+  "input_files": {
+    "oracle": "data/reports/unigram_nbest_oracle_v0_1.json",
+    "unigram_model": "data/tokenizers/chichewa_corpus_v0.1/baselines_v0.1/unigram/vocab_8000/model.model"
+  },
+  "input_sha256": {
+    "oracle": "55c8896c8e84ab3563f40e26e0cd68508ed2605424056a2e0241ee151a9a7c75",
+    "unigram_model": "230646c68ff9212ddbe35f01f688db43bba63cadb32d96f820b85cab572414be"
+  },
+  "registered_nbest_size": 16,
+  "totals": {
+    "gold_boundaries_missed_by_top1": 292,
+    "present_in_stored_16best": 243,
+    "absent_from_stored_16best": 49
+  },
+  "recovery_by_nbest_size": [
+    {
+      "nbest_size": 16,
+      "recovered": 0,
+      "of": 49,
+      "fraction": 0.0
+    },
+    {
+      "nbest_size": 32,
+      "recovered": 32,
+      "of": 49,
+      "fraction": 0.6530612244897959
+    },
+    {
+      "nbest_size": 64,
+      "recovered": 44,
+      "of": 49,
+      "fraction": 0.8979591836734694
+    },
+    {
+      "nbest_size": 128,
+      "recovered": 47,
+      "of": 49,
+      "fraction": 0.9591836734693877
+    },
+    {
+      "nbest_size": 256,
+      "recovered": 49,
+      "of": 49,
+      "fraction": 1.0
+    },
+    {
+      "nbest_size": 512,
+      "recovered": 49,
+      "of": 49,
+      "fraction": 1.0
+    }
+  ],
+  "by_zone": {
+    "left_edge": {
+      "absent_from_stored_16best": 0,
+      "all_recovered_by_nbest": null
+    },
+    "right_edge": {
+      "absent_from_stored_16best": 27,
+      "all_recovered_by_nbest": 256
+    },
+    "internal": {
+      "absent_from_stored_16best": 22,
+      "all_recovered_by_nbest": 128
+    }
+  },
+  "vocabulary_reachability": {
+    "single_character_pieces_in_vocabulary": 909,
+    "offsets_unreachable_under_the_vocabulary": 0,
+    "unreachable_examples": [],
+    "note": "Trivially zero: full single-character coverage means the all-characters segmentation realises every boundary. This rules out a vocabulary explanation; it is not itself a finding about the tokenizer's useful behaviour."
+  },
+  "interpretation": "No missed gold boundary is impossible under the vocabulary, and none is absent from the lattice. Absence from the stored list is a property of truncating n-best at the registered 16. The failure is therefore selection at two levels -- which candidate is ranked first, and how many candidates are considered at all -- not a gap in the vocabulary.",
+  "not_a_claim": "A boundary appearing at some n-best depth does not mean a usable selector would choose it, nor that all desired boundaries coexist in one candidate. Widening the beam enlarges the candidate set; it does not supply a criterion for choosing within it. This analysis is exploratory and was not pre-registered."
+}

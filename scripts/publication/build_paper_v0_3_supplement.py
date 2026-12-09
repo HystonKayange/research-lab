@@ -175,9 +175,16 @@ def worked_examples() -> dict[str, Any]:
     for row in rows:
         by_item.setdefault(row["item_id"], {})[row["path"]] = row
 
+    # The distinction that matters, and that an earlier version of this file
+    # got wrong: a path can *introduce* a boundary absent from gold, or merely
+    # *retain* one it inherited from the Unigram top-1. Only the first is a new
+    # error attributable to oracle selection. The snapshot's "31 paths add a
+    # non-gold boundary" counts introductions, so an example chosen by
+    # "contains a non-gold boundary" is not an instance of that statistic.
     buckets: dict[str, list[dict[str, Any]]] = {
         "oracle_recovers_all_gold": [],
-        "oracle_improves_but_adds_non_gold": [],
+        "oracle_introduces_non_gold": [],
+        "oracle_retains_inherited_non_gold": [],
         "both_miss_gold": [],
     }
 
@@ -200,18 +207,33 @@ def worked_examples() -> dict[str, Any]:
             "non_gold_added_by_oracle": sorted(orc_b - gold_b),
         }
 
+        added = orc_b - uni_b
+        record["added_by_oracle"] = sorted(added)
+        record["non_gold_introduced_by_oracle"] = sorted(added - gold_b)
+        record["non_gold_inherited_from_unigram"] = sorted((orc_b - gold_b) & uni_b)
+
+        improved = float(orc["boundary_f1"]) > float(uni["boundary_f1"])
+
         if gold_b - uni_b and not (gold_b - orc_b) and not (orc_b - gold_b):
             record["selected_by"] = (
                 "Unigram misses at least one gold boundary; the oracle path "
                 "recovers every gold boundary and adds none that are non-gold."
             )
             buckets["oracle_recovers_all_gold"].append(record)
-        elif orc_b - gold_b and float(orc["boundary_f1"]) > float(uni["boundary_f1"]):
+        elif (added - gold_b) and improved:
             record["selected_by"] = (
-                "The oracle path scores higher than Unigram while introducing "
-                "at least one boundary absent from gold."
+                "The oracle path scores higher than Unigram while *introducing* "
+                "at least one boundary absent from gold. These are the cases the "
+                "snapshot counts as adding a non-gold boundary."
             )
-            buckets["oracle_improves_but_adds_non_gold"].append(record)
+            buckets["oracle_introduces_non_gold"].append(record)
+        elif (orc_b - gold_b) and not (added - gold_b) and improved:
+            record["selected_by"] = (
+                "The oracle path scores higher than Unigram and still contains "
+                "boundaries absent from gold, but every one was already in the "
+                "Unigram top-1: they are retained, not introduced."
+            )
+            buckets["oracle_retains_inherited_non_gold"].append(record)
         elif (gold_b - uni_b) and (gold_b - orc_b):
             record["selected_by"] = (
                 "Both the Unigram path and the oracle path miss at least one "
@@ -232,6 +254,12 @@ def worked_examples() -> dict[str, Any]:
             "top-1 path, the stored F1-selected oracle path, and gold. Within "
             "each partition the two longest surfaces are taken, ties broken by "
             "item id. No item was chosen by inspection."
+        ),
+        "introduced_versus_retained": (
+            "A non-gold boundary in the oracle path is *introduced* only if it "
+            "is absent from the Unigram top-1. Otherwise it is inherited. The "
+            "paper's count of paths that add a non-gold boundary refers to "
+            "introductions."
         ),
         "paths_compared": [
             "unigram (stored top-1)",
