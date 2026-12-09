@@ -61,7 +61,7 @@ remain outside this publication commit.
 ## Release status
 
 Presentation build and artifact consistency checks can be completed from public
-reports alone. The seven-page v0.2 draft is still a **working draft**, not a
+reports alone. The eight-page v0.2 draft is still a **working draft**, not a
 submission or an automatically issued dataset/software release.
 
 The owner has selected [MIT for original software code](../../LICENSE). Dataset
