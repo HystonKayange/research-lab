@@ -14,7 +14,7 @@ MTHANDIZI_ALLOW_RESTRICTED=1 python3 tests/restricted/restricted_test_holdout_lo
 
 Do not move these back into `tests/`, and do not add a `__init__.py` here:
 either change makes broad discovery collect them again. That is what caused
-D-0021 (2026-11-11) and D-0022 (2026-12-09, pending) in the decision log.
+D-0021 (2026-11-11) and D-0022 (2026-12-09) in the decision log.
 
 Reading holdout metadata is a protocol event, not a routine test run. If it
 happens outside a sanctioned lock-verification run, record it.

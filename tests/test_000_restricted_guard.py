@@ -5,7 +5,7 @@ This module is named ``test_000_*`` deliberately. Both ``unittest discover`` and
 pytest collect modules in sorted order, so importing this file installs the
 guard before any other test module is imported. That makes the naive command
 ``python -m unittest discover -s tests`` safe by default, which is the exact
-command that caused the 2026-12-09 incident (D-0022, pending).
+command that caused the 2026-12-09 incident (D-0022).
 
 Do not rename this module without re-checking that it still sorts first.
 """

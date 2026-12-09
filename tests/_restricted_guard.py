@@ -7,7 +7,7 @@ Two incidents motivate this module:
 * 2026-11-11 (D-0021): broad ``unittest discover -s tests -p 'test_morphology*py'``
   imported legacy tests that read ``locked/holdout_manifest.json`` and
   ``locked/RELEASE_BLOCKED``.
-* 2026-12-09 (D-0022, pending): broad ``unittest discover -s tests`` repeated that
+* 2026-12-09 (D-0022): broad ``unittest discover -s tests`` repeated that
   metadata read and additionally rewrote three tracked frozen reports in
   ``data/reports/`` (timestamps and a plan re-enumeration).
 

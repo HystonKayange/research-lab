@@ -6,7 +6,7 @@ because they read ``data/research/morphology_benchmark_v0.1/locked/``. Their
 intent is legitimate -- they verify that the seal hides surface forms and that
 release refuses without flags -- but running them reads holdout metadata, which
 the research protocol restricts. Running them under broad test discovery caused
-the incidents recorded as D-0021 (2026-11-11) and D-0022 (2026-12-09, pending).
+the incidents recorded as D-0021 (2026-11-11) and D-0022 (2026-12-09).
 
 Two independent mechanisms keep them out of ordinary runs:
 

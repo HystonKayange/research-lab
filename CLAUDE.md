@@ -154,7 +154,7 @@ Twice, broad test discovery read locked material:
 
 - **D-0021 (2026-11-11)** — `unittest discover -s tests -p 'test_morphology*py'`
   read `locked/holdout_manifest.json` and `locked/RELEASE_BLOCKED`.
-- **D-0022 (2026-12-09, pending)** — `unittest discover -s tests` repeated that
+- **D-0022 (2026-12-09)** — `unittest discover -s tests` repeated that
   read, additionally **read the locked LM test split**, rewrote three tracked
   frozen reports, and deleted a tracked metadata file.
 
