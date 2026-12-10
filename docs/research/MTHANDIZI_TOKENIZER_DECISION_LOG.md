@@ -621,7 +621,7 @@ The first three carry into the anonymous review copy, so reviewers see the discl
 - **preservation:** v0.3 and v0.4 unchanged. No frozen report, annotation file, incident record, or registered result was edited. No tokenizer, model, or evaluation was run. The morphology holdout and LM test split were not opened.
 - **rejected alternatives:** Leaving the third-person wording, on the grounds that each sentence was individually true; disclosing the non-independence only in the camera-ready, where reviewers would never see it; adding the fact to §3 without also strengthening the Limitations entry; retrofitting an inter-annotator agreement number, which does not exist and was not manufactured.
 - **unresolved questions:** The owner's review of §2, the Discussion and the Ethics statement — the sections drafted on their behalf — remains outstanding, and the Ethics statement is now among the passages changed. Three diagnostics (BPE reconstruction, n-best depth, joint realizability) still have no decision-log entries.
-- **approval status:** approved_by_repository_owner for both decisions (2026-12-10); manuscript wording pending_owner_review
+- **approval status:** approved_by_repository_owner for both decisions (2026-12-10); **entry approved by the repository owner on 2026-12-10**. The manuscript wording drafted to implement decision 1 remains **pending_owner_review**: that approval was given for this entry and is not a read-through of §3, the Limitations, the Ethics statement or the Acknowledgments as they now stand.
 - **changes_registered_eval_protocol:** no (disclosure wording and venue selection only)
 
 ## D-0028 — Final related-work revision: four references added, one excluded, a silent BibTeX fault and a checker fault corrected
@@ -658,7 +658,7 @@ The first three carry into the anonymous review copy, so reviewers see the discl
 - **preservation:** No experimental result, registered criterion, scorer, gold label, annotation policy, table value or reported metric changed. No tokenizer, model or evaluation was run. The morphology holdout and the LM test split were not opened. v0.3 and v0.4 are untouched.
 - **rejected alternatives:** Citing the IEEE stemming paper from its title and Crossref metadata alone; keeping the "further instance of the dissociation" wording because it reads well; leaving the MoVoC claim at "most of the languages it evaluates" when the correction gives exact counts; accepting the Anthology's undiacriticised spelling because it is the canonical database; leaving the hardcoded bibliography path and simply adding the four keys to the v0.3 file to make the check pass; trimming substantive content to return to 7 pages.
 - **unresolved questions:** The owner's read-through of §2, the Discussion and the Ethics statement, now more material since §2 changed substantially. The IEEE stemming paper remains unread. Three diagnostics (BPE reconstruction, n-best depth, joint realizability) still have no decision-log entries.
-- **approval status:** pending_owner_approval
+- **approval status:** approved_by_repository_owner (2026-12-10). The owner's read-through of §2 Related work recorded above under unresolved questions is **not** closed by this approval.
 - **changes_registered_eval_protocol:** no (related work, bibliography metadata, and a verification-script fix)
 
 ## D-0029 — Final corrections before submission: four claim fixes, all 18 references re-confirmed, and an AI declaration that reached no reviewer
@@ -683,7 +683,7 @@ The first three carry into the anonymous review copy, so reviewers see the discl
 - **preservation:** No experimental result, registered criterion, scorer, gold label, annotation policy, table value or reported metric changed. No tokenizer, model or evaluation was run. The morphology holdout and the LM test split were not opened. v0.3 and v0.4 are untouched.
 - **rejected alternatives:** Leaving "unrecoverable" because it reads more forcefully; keeping "reports their sum" as loose shorthand; reproducing the correction's own mixed scales because the source states them that way; leaving the AI declaration in the Acknowledgments and relying on a checklist field that does not exist; adding the declaration as a numbered section, which would have consumed page-limited space; accepting the announced 17 December deadline without reading the invitation.
 - **unresolved questions:** The owner's read-through of §2, the Discussion and the Ethics statement — all three changed again in this pass, the Ethics statement most of all. The three diagnostics (BPE reconstruction, n-best depth, joint realizability) still have no decision-log entries.
-- **approval status:** pending_owner_approval
+- **approval status:** approved_by_repository_owner (2026-12-10). The owner's read-through of §2, the Discussion and the Ethics statement recorded above under unresolved questions is **not** closed by this approval.
 - **changes_registered_eval_protocol:** no (claim wording, bibliographic metadata, and the placement of a required disclosure)
 
 ## D-0030 — Submitted to AfricaNLP 2027, and what the repository records about the submitted artifact
@@ -701,7 +701,7 @@ The first three carry into the anonymous review copy, so reviewers see the discl
 - **still open, and still actionable:** The owner's read-through of §2 Related work, the Discussion and the Ethics statement has not happened. While the Submission invitation is open an author can normally replace the PDF on the submission, so a disagreement with the drafted wording can still be corrected in the submitted file for roughly six more days; after expiry any change depends on the chairs or on a camera-ready stage. The three diagnostics (BPE reconstruction, n-best depth, joint realizability) still have no decision-log entries.
 - **not recorded in the repository:** The OpenReview submission number and URL, the exact submission timestamp, which `submission_type` radio was selected (the registered decision is `Paper (4-8 pages), non-archival`, D-0027), and whether the title, abstract and keywords were entered as given in `OPENREVIEW_SUBMISSION_FIELDS.md`. Only the submitter holds these.
 - **preservation:** No experimental result, registered criterion, scorer, gold label, annotation policy, table value or reported metric changed. No tokenizer, model or evaluation was run. The morphology holdout and the LM test split were not opened.
-- **approval status:** pending_owner_approval
+- **approval status:** approved_by_repository_owner (2026-12-10).
 - **changes_registered_eval_protocol:** no (a record of an event, not a change to the protocol)
 
 ## Template for new entries
