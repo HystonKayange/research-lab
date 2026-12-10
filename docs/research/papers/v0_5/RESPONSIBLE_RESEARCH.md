@@ -60,8 +60,10 @@ editorial revision, and verification scripting. Specifically:
   AI-generated segmentation entered the gold standard.
 - The author is responsible for all scientific claims.
 
-This disclosure appears in the acknowledgments of the non-anonymous version and
-is withheld from the anonymous copy only where it would identify the authors.
+This disclosure is an `AI assistance` paragraph in the **Ethics statement**, so
+it survives anonymisation and reviewers see it (D-0029). It previously sat in
+the Acknowledgments, which the anonymiser strips in full, so no anonymous build
+before 2026-12-10 carried an AI declaration at all.
 
 ## F. Reproducibility
 

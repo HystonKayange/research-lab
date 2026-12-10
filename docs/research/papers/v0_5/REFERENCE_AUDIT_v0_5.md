@@ -128,3 +128,123 @@ reported as theirs.
    selection distinction rests on a full reading of a nine-page paper and a
    search of its text for candidate, n-best, lattice and selection vocabulary.
    Their released code (`github.com/abishekjs/morph-tok-eval`) was not examined.
+
+---
+
+# Addendum — final corrections pass, 2026-12-10 (D-0029)
+
+## All 18 references re-confirmed against the original publications
+
+Eleven Anthology PDFs were downloaded and read in full this pass, rather than
+trusted from the previous one. Every claim the paper attributes to a source was
+checked against the source's own words.
+
+| Reference | Our claim | Source wording | Verdict |
+|---|---|---|---|
+| `sennrich2016subword` | "builds a vocabulary by greedy merging" | "iteratively count all symbol pairs and replace each occurrence of the most frequent pair" | supported |
+| `kudo2018regularization` | "scores alternative segmentations of a word under a learned distribution"; retains a scored n-best list | "we can use the n-best segmentations of P(x\|X) to incorporate multiple segmentation candidates" | supported |
+| `kudo2018sentencepiece` | "both are available through SentencePiece" | "two subword segmentation algorithms, byte-pair-encoding (BPE) … and unigram language model" | supported |
+| `bostrom2020bpe` | "Unigram aligns more closely with morphology than BPE in a pretraining setting" | "the latter method recovers subword units that align more closely with morphology" | supported |
+| `richburg2020segmentation` | "comparable translation quality with better rare-word recall for Unigram on Swahili and Turkish" | "segmentations based on a unigram language model (Kudo, 2018) yield comparable BLEU and better recall for translating rare source words than BPE"; the comparison is Swahili and Turkish into English | supported — **abstract only**, see limitations |
+| `saleva2021morphology` | "no reliable translation advantage for morphology-aware segmentation in low-resource settings" | "no consistent and reliable differences emerge between the segmentation methods" (English ↔ Nepali, Sinhala, Kazakh) | supported |
+| `mager2022segmentation` | "better supervised segmentation scores can accompany worse translation" | "although supervised methods achieve better segmentation scores, they under-perform in MT challenges" | supported |
+| `hudspeth2026latin` | "improves four downstream tasks … largest gains out of domain"; "condition segmentation on context" | "improves overall performance on four downstream tasks. Performance gains are most pronounced for out of domain texts"; "making our method context-aware" | supported |
+| `asgari2026morphbpe` | "constrains merges during tokenizer training, leaving inference unchanged" | "constrains merge operations during tokenizer training to respect morpheme boundaries, while leaving inference…"; "the resulting tokenizer behaves identically to standard BPE at inference" | supported |
+| `meyer2022nguni` | "learn segmentation jointly with the language model for four Nguni languages" | "learns how to segment words while being trained for autoregressive language modelling"; "the 4 Nguni languages of South Africa (isiXhosa, isiZulu, isiNdebele, and Siswati)" | supported |
+| `poon2009morphology` | "learn unsupervised segmentation with log-linear models" | "the first log-linear model for unsupervised morphological segmentation" | supported |
+| `munro2010subword` | 90–95% recall, 40–50% precision; recall weighted above precision | verified verbatim in §5.1 | supported, now scoped — see correction 1 |
+| `stephen2026plausibility` | mean Spearman 0.86 over ten languages, recall not precision | "an average correlation of 0.86 with boundary recall when using split features" | supported |
+| `haslett2025tokens` | 21–42% of word pairs sharing both | "the same surface forms only 42% of the time for GPT-4o, 32% for GPT-4, and 21% for GPT-2" | supported |
+| `teklehaymanot2025movoc` / `…2026movoccorrected` | 3-of-4 MorphScore, 2-of-4 precision; translation withdrawn | verified in the correction notice and Tables 2 and 4 | supported, scale now consistent — see correction 3 |
+| `msaka2024nounclass` | noun-class prefixes and deverbal nominalisation | PDF retrieved: COPiL vol. 16, art. 10, pp. 229–262, 2024, ISSN 2050-5949; title and authors confirmed | supported; author corrected to **Peter K. Msaka**, article number 10 added |
+| `mchombo2004chichewa` | verb-stem morphology and argument-structure-reducing suffixes | Crossref: DOI 10.1017/CBO9780511486302, Sam Mchombo, Cambridge University Press, 2004, monograph | metadata confirmed, DOI added; chapter content not directly verified — see limitations |
+
+No numerical claim required correction. The two additions to the bibliography
+are the Msaka middle initial and article number, and the Mchombo DOI.
+
+## The four textual corrections
+
+1. **"Unrecoverable" qualified.** Munro and Manning's asymmetry is now scoped to
+   what they actually claim — unsupervised morphological models feeding a
+   *supervised classifier* — and the paper distinguishes explicit segmentation
+   recovery from what a language model can learn: "a subword model can learn the
+   distribution of a fused multi-morpheme token without ever decomposing it, so
+   a missed boundary withholds the explicit unit rather than the information, at
+   the cost of the parameter sharing a shared morpheme would permit across
+   words." Their result is now read as a reason to report recall and precision
+   separately, not as evidence that our recall figure is fatal downstream.
+
+2. **F1 is not a sum.** Both occurrences of "reports their sum" are replaced.
+   The Introduction now says an aggregate F1 "identifies neither: as a harmonic
+   mean of precision and recall it maps both failures onto one scalar, and
+   distinct mixtures of them yield the same value." §2 now says "no single
+   boundary score recovers them, because F1 does not decompose into an
+   availability term and a selection term."
+
+3. **MoVoC precision on one scale.** Was "0.24–0.56 against 73.9–88.3", which
+   mixes fractions with percentages — an inconsistency the correction itself
+   carries. Now "0.24–0.56 against a published 0.74–0.88, which that version
+   states on a percentage scale". Table 4 of the correction reports fractions
+   (0.2385–0.5642), confirming the scale.
+
+4. **AI-assistance declaration reached no reviewer.** The CFP requires declaring
+   AI assistance with its uses. The declaration lived in the Acknowledgments,
+   which the anonymiser strips entirely, so the review copy contained **no AI
+   declaration at all** — a compliance gap present in every anonymous build
+   until now. It is now an `\paragraph{AI assistance.}` inside the Ethics
+   statement, which survives anonymisation and does not de-anonymise. Confirmed
+   present in the review PDF's text layer. The page counter stops where
+   Limitations begins, so this cost nothing against the page limit.
+
+## Submission compliance, verified on the final PDF
+
+| Requirement | Result |
+|---|---|
+| Content pages | **8** of 4–8 (Limitations begins on page 8; Limitations, Ethics and References are excluded from the count) |
+| Total pages | 10 |
+| LaTeX errors / undefined refs / overfull boxes | 0 / 0 / 0 |
+| Author block | renders "Anonymous ACL submission" from `acl.sty [review]` |
+| PDF metadata | Title, Author, Subject, Keywords all empty |
+| Identifying strings | 0 across 9 probes, benchmark SHA-256 included |
+| Acknowledgments section | absent from the review copy (0 occurrences, either case) |
+| Limitations section | present, required by the CFP |
+| Ethics statement | present |
+| AI assistance | declared in the review copy |
+| Model as author | none listed |
+| Responsible NLP checklist | **no OpenReview field exists for it** — see below |
+| Paper checks | 31/31 both copies; v0.3 21/21 and v0.4 27/27 still pass, unedited |
+
+### Responsible NLP checklist
+
+The live venue has only the Submission invitation; no checklist stage is
+deployed, so there is nowhere to submit one. Compliance was therefore verified
+against the checklist's *content* requirements, which the paper must satisfy
+whether or not the form collects them: a Limitations section, a risks
+discussion, artifact licensing, compute and parameter reporting, variance
+across runs, human-annotation disclosure, and an AI-assistance declaration. All
+are present in the review copy; the last was added this pass.
+`RESPONSIBLE_RESEARCH.md` holds the full answers if the chairs request them.
+
+## Deadline — the form does not reflect the announced extension
+
+The announced extension is to **17 December 2026**. The live OpenReview
+Submission invitation, read 2026-12-10, still carries `duedate`
+2026-12-16 12:00 UTC with `expdate` 12:30 UTC. Until the chairs update the
+invitation the form will close on the **16th**, whatever the announcement says.
+Treat 2026-12-16 21:00 KST as operative and re-read the invitation before
+relying on the extra day.
+
+## Verification limitations, this pass
+
+1. **`richburg2020segmentation` has no PDF.** WiNLP 2020 was non-archival and
+   the Anthology hosts the abstract only (`2020.winlp-1.40.pdf` returns 404, and
+   the landing page carries no PDF link). The claim we attribute to it is stated
+   in that abstract verbatim, so the attribution is sound, but no fuller text
+   exists to check it against.
+2. **`mchombo2004chichewa` chapter content is not directly verified.** It is a
+   print monograph; Cambridge's site is behind a challenge page. Metadata is
+   confirmed via Crossref. The attribution is independently corroborated:
+   Munro and Manning built their Chichewa parser as "context-free grammars for
+   all possible prefixes and suffixes according to the formal definitions of
+   Chichewa morphology in Mchombo (2004)" — the same material we cite it for.
+3. The IEEE Chichewa stemming paper remains unread and uncited, as recorded above.
