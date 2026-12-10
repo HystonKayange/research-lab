@@ -1,17 +1,18 @@
 # Remaining blockers requiring your approval
 
-Everything technical is done. These four need a decision that is not mine.
+**Status 2026-12-10: three of the four original blockers are closed.** Only §2
+below remains — your read-through of the sections drafted on your behalf.
 
-## 1. Annotator authorship — resolve before submitting
+## 1. Annotator authorship — RESOLVED 2026-12-10
 
-The sole annotator supplied all original labels and decided 11 adjudicated
-exceptions. The repository does not record whether they were offered
-authorship, have approved the manuscript, were compensated, or consent to the
-current acknowledgment wording.
+The owner states that they are the annotator. No third-party authorship offer,
+compensation, or consent question arises.
 
-For a paper whose central contribution is an annotation instrument,
-acknowledgment-only treatment of the only annotator should be a deliberate
-decision, not a default. Full assessment in `RESPONSIBLE_RESEARCH.md`.
+The manuscript's third-person wording was corrected in consequence: §3, the
+Limitations, the Ethics statement and the Acknowledgments now state that the
+annotator is the author, and that the instrument's designer and its labeller
+are the same person. See D-0027. The ethics question is closed; the
+methodological limitation that replaces it is disclosed in the paper.
 
 ## 2. Author review of three sections
 
@@ -19,21 +20,33 @@ decision, not a default. Full assessment in `RESPONSIBLE_RESEARCH.md`.
 editorial judgments made on your behalf — in particular how other researchers'
 findings are characterised. §2 changed materially across v0.4 and v0.5.
 
-## 3. Venue facts still unconfirmed
+## 3. Venue facts — CONFIRMED 2026-12-10, no longer a blocker
 
-Confirmed from the ACL portal (26 November 2026): deadline **15 December 2026
-AoE**, 4–8 pages, archival or non-archival, EACL 2027 Athens, notification
-9 January 2027.
+Read from the live OpenReview API, not the CFP text. Full detail and
+copy-paste field values in `OPENREVIEW_SUBMISSION_FIELDS.md`.
 
-**Not confirmed** — the workshop site was a 41-character stub: submission URL
-and system, anonymity policy, whether the ACL template is mandatory,
-supplementary-material rules. Email `africanlp-2027 [at] googlegroups.com`.
+- Submission page: `openreview.net/group?id=eacl.org/EACL/2027/Workshop/AfricaNLP`
+- Submissions **opened** 2026-11-17; due **2026-12-16 12:00 UTC**
+  (= 2026-12-16 21:00 KST), hard expiry 30 minutes later. This is the
+  15 December AoE deadline expressed in UTC.
+- The form collects eight fields and nothing else. There is no Responsible NLP
+  checklist stage and no ARR commitment invitation deployed.
+- Submissions are readable by the workshop group and the authors only; the
+  author field is hidden from reviewers, so anonymity rests on the PDF.
+- `submission_type` is a radio with exactly three options, including
+  `Paper (4-8 pages), non-archival`.
+- Only licence offered: CC BY 4.0.
 
-## 4. Archival or non-archival
+Still unverified because no public source states it: whether the ACL template
+is mandatory and the supplementary-material rules. Neither affects this
+submission — we use the official ACL style files and submit no supplement.
 
-Recommended: **non-archival**. It preserves the paper for an archival venue,
-still returns reviews by 9 January, and those can inform an ACL 2027 ARR
-submission (deadline 4 January 2027).
+## 4. Archival or non-archival — DECIDED 2026-12-10
+
+**Non-archival.** Owner's decision. Select
+`Paper (4-8 pages), non-archival` on the OpenReview form. Keeps the work
+eligible for an archival venue, still returns reviews by 9 January, and those
+can inform an ACL 2027 ARR submission. See D-0027.
 
 ---
 

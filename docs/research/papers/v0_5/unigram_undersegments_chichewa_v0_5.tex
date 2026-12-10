@@ -197,10 +197,12 @@ number below is identifiable rather than merely named.\footnote{SHA-256
 table in this paper is checked against frozen result files by a script in the
 accompanying repository, which reads no corpus, holdout, or test data.}
 
-This is a \emph{single-annotator development instrument}. One native
-Chichewa-speaking annotator supplied the original labels. We do not report
-human--human agreement, and the record does not establish an independent
-reannotation of all 133 policy revisions. The sample was selected for
+This is a \emph{single-annotator development instrument}, and the annotator is
+the author -- a native Chichewa speaker -- who supplied the original labels and
+resolved the 11 adjudicated exceptions. There is therefore no independence
+between the party that designed the instrument and the party that labelled it.
+We do not report human--human agreement, and the record does not establish an
+independent reannotation of all 133 policy revisions. The sample was selected for
 diagnostic morphology review -- strata included tokenizer disagreement and
 apparent morphological complexity -- so its scores do not estimate accuracy on
 running text. Tokenizer outputs were not used to write the gold.
@@ -632,10 +634,15 @@ negative result under the locks that were fixed before it was obtained.
 
 \section*{Limitations}
 
-The instrument has \textbf{one annotator}, 162 diagnostically selected items,
-and a Bible-heavy domain mix. There is no human--human agreement estimate, so
-we cannot separate annotator idiosyncrasy from language fact. Scores do not
-estimate accuracy on running Chichewa text.
+The instrument has \textbf{one annotator, who is the author}, 162
+diagnostically selected items, and a Bible-heavy domain mix. There is no
+human--human agreement estimate, so we cannot separate annotator idiosyncrasy
+from language fact, and because the annotator designed the instrument the
+labels carry no independence from the analysis they support. Tokenizer outputs
+were not consulted in writing the gold (\S\ref{sec:data}), which excludes the
+most direct contamination but not the general concern; a second, independent
+annotator is the single most valuable addition this benchmark could receive.
+Scores do not estimate accuracy on running Chichewa text.
 
 All morphology numbers are \textbf{development} evidence. The morphology
 holdout was never opened, so nothing here is confirmatory.
@@ -681,8 +688,10 @@ evaluated'' is the accurate claim rather than ``never read''.
 \section*{Ethics statement}
 
 Chichewa is a low-resource language whose speakers are under-served by language
-technology. The annotation was performed by a native speaker and credited; the
-project does not present computational assistance as a second human annotator.
+technology. The annotation was performed by the author, a native speaker, so no
+third-party annotator labour was engaged and no compensation or consent
+question arises; the project does not present computational assistance as a
+second human annotator.
 Source texts are religious and encyclopedic material whose domain skew is
 documented rather than hidden, and the resulting instrument should not be
 treated as representative of contemporary spoken Chichewa. We release negative
@@ -690,8 +699,9 @@ results so that effort is not silently duplicated.
 
 \section*{Acknowledgments}
 
-The development annotations and the final adjudicated exceptions were supplied
-by a native Chichewa-speaking annotator. Computational assistants supported
+The development annotations and the final adjudicated exceptions were produced
+by the author, a native Chichewa speaker; no third-party annotator was
+engaged. Computational assistants supported
 research, coding, and editorial checks; they are not counted as independent
 human annotators. The author is responsible for all scientific claims.
 

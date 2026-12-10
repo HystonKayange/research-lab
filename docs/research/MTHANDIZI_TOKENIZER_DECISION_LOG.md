@@ -597,6 +597,33 @@ Every material research decision is recorded here.
 - **approval status:** approved_by_repository_owner (2026-12-09)
 - **changes_registered_eval_protocol:** no (closure, supersession notice, and environment pinning)
 
+## D-0027 — Record that the sole annotator is the author, and submit non-archival
+
+- **date:** 2026-12-10
+- **status:** Both decisions were made by the repository owner on 2026-12-10. The manuscript wording implementing the first was drafted by an AI assistant and awaits the owner's read-through.
+- **context:** `docs/research/papers/v0_5/BLOCKERS.md` listed four author decisions outstanding before submission to AfricaNLP 2027. Two are settled here; the remaining one is the owner's review of §2, the Discussion and the Ethics statement.
+
+**Decision 1 — the sole annotator is the author.** The repository recorded only "one native Chichewa speaker" and left open whether that person had been offered authorship, had approved the manuscript, was compensated, or consented to the acknowledgment wording. The owner states that they performed the annotation themselves. The compensation and consent questions therefore do not arise, and no third-party authorship offer was owed.
+
+That closes an ethics question and opens a methodological one, because the manuscript described the annotator in the third person throughout — "one native Chichewa-speaking annotator supplied the original labels", "performed by a native speaker and credited". Each sentence was literally true and collectively implied an annotator independent of the authors. The instrument is the paper's central contribution, so an implied independence that does not exist is a material misdescription, not a stylistic one. Four passages were corrected:
+
+- **§3** now states that the annotator is the author, that the author resolved the 11 adjudicated exceptions, and that there is therefore no independence between the party that designed the instrument and the party that labelled it.
+- **Limitations** now reads "one annotator, who is the author", states that the labels carry no independence from the analysis they support, notes that tokenizer outputs were not consulted in writing the gold — which excludes the most direct contamination but not the general concern — and names a second independent annotator as the most valuable addition the benchmark could receive.
+- **Ethics statement** now attributes the annotation to the author and states plainly that no third-party annotator labour was engaged.
+- **Acknowledgments** now credits the author rather than an unnamed annotator. This section is stripped from the anonymous copy, so it affects the camera-ready only.
+
+The first three carry into the anonymous review copy, so reviewers see the disclosure. Self-reference as "the author" does not breach ACL anonymity. No number, scorer, gold label, policy, criterion, or table changed; the correction is to the description of who produced the labels, not to the labels.
+
+**Decision 2 — submit non-archival.** `Paper (4-8 pages), non-archival` on the OpenReview form. This keeps the work eligible for a later archival venue, still returns reviews by 9 January 2027, and those reviews can inform an ACL 2027 ARR submission. Rejected: archival, which would publish in the ACL Anthology and grant one extra page, but would close the option of submitting the work as new elsewhere — premature for a benchmark with one annotator and no agreement estimate.
+
+- **venue facts:** Confirmed on 2026-12-10 from the live OpenReview API rather than CFP prose, and recorded in `docs/research/papers/v0_5/OPENREVIEW_SUBMISSION_FIELDS.md`. Submissions opened 2026-11-17 and are due 2026-12-16 12:00 UTC with a 30-minute hard expiry. The form collects eight fields; there is **no** Responsible NLP checklist stage and no ARR commitment invitation deployed, contradicting the CFP's statement that the checklist is required on OpenReview. `RESPONSIBLE_RESEARCH.md` retains the drafted content for whenever it is requested.
+- **verification:** Both copies rebuilt: 31/31 paper checks each, 0 LaTeX errors, 0 undefined references, 0 overfull boxes, 7 content pages of 4–8, 9 pages total. Anonymous PDF re-probed: all metadata fields empty, 0 hits across 9 identifying-string probes including the benchmark SHA-256, acknowledgments absent. All five corrected phrases confirmed present in the review PDF's text layer.
+- **preservation:** v0.3 and v0.4 unchanged. No frozen report, annotation file, incident record, or registered result was edited. No tokenizer, model, or evaluation was run. The morphology holdout and LM test split were not opened.
+- **rejected alternatives:** Leaving the third-person wording, on the grounds that each sentence was individually true; disclosing the non-independence only in the camera-ready, where reviewers would never see it; adding the fact to §3 without also strengthening the Limitations entry; retrofitting an inter-annotator agreement number, which does not exist and was not manufactured.
+- **unresolved questions:** The owner's review of §2, the Discussion and the Ethics statement — the sections drafted on their behalf — remains outstanding, and the Ethics statement is now among the passages changed. Three diagnostics (BPE reconstruction, n-best depth, joint realizability) still have no decision-log entries.
+- **approval status:** approved_by_repository_owner for both decisions (2026-12-10); manuscript wording pending_owner_review
+- **changes_registered_eval_protocol:** no (disclosure wording and venue selection only)
+
 ## Template for new entries
 
 ```markdown
