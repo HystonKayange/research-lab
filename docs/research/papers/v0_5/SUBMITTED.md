@@ -18,6 +18,7 @@ artifact can be compared later without relying on memory. It supersedes
 | Built from | `docs/research/papers/v0_5/unigram_undersegments_chichewa_v0_5.tex` at commit `9ca55d6` |
 | Identical to | `docs/research/papers/v0_5/anonymous/unigram_undersegments_chichewa_v0_5_anon.pdf` (blob `1c812ee`), byte for byte |
 | Submission date | 2026-12-10 (KST); the PDF's own creation timestamp is 2026-12-10 11:09:21 KST |
+| On `main` since | merge commit `41218b9`, 2026-12-10 — verified by hashing the anonymous PDF blob on `main` |
 
 ## As-submitted verification
 
