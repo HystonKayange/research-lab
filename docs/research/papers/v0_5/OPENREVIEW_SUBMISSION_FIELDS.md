@@ -52,10 +52,12 @@ Agglutinative Bantu languages are often assumed to benefit from morphologically 
 ```
 
 5. **pdf** — upload `C:\Users\CYAI\Downloads\AfricaNLP2027_submission.pdf`.
-   SHA-256 begins `73e20405c8d62af9`; byte-identical to
+   SHA-256 begins `0cf2b170fa74f512`; byte-identical to
    `docs/research/papers/v0_5/anonymous/unigram_undersegments_chichewa_v0_5_anon.pdf`.
-   Rebuilt 2026-12-10 with the D-0027 annotator-wording correction; the earlier
-   `7d26cd6fa3f4dbc8` build is superseded and must not be submitted.
+   Rebuilt 2026-12-10 with the D-0027 annotator correction and the D-0028
+   related-work revision. The earlier `7d26cd6fa3f4dbc8` and `73e20405c8d62af9`
+   builds are superseded and must not be submitted. Now **8 content pages** of
+   the 4--8 allowed, up from 7.
    Do **not** upload `unigram_undersegments_chichewa_v0_5.pdf` — that is the
    named author copy.
 

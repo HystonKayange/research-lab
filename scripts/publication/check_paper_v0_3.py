@@ -30,7 +30,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 PAPER = ROOT / "docs/research/papers/v0_3/unigram_undersegments_chichewa_v0_3.tex"
-BIB = ROOT / "docs/research/papers/v0_3/references_v0_3.bib"
+# No BIB constant: check_citations resolves the bibliography from the
+# \bibliography{...} directive of whichever paper is being checked. A hardcoded
+# v0.3 path silently checked v0.4 and v0.5 against the v0.3 bibliography, which
+# passed only because the three key sets happened to be identical (D-0028).
 SNAPSHOT = ROOT / "data/reports/publication_snapshot_v0_2.json"
 SUPPLEMENT = ROOT / "data/reports/paper_v0_3_supplement.json"
 AUDIT = ROOT / "data/reports/morphology_evaluator_audit_v0_1.json"
@@ -383,8 +386,24 @@ def check_joint_table() -> list[str]:
 
 
 def check_citations() -> list[str]:
+    """Check citations against the bibliography the paper actually declares.
+
+    Resolving the path from the paper means adding a reference to one version's
+    bibliography and citing it from another is caught, instead of passing
+    because some other version's bibliography happens to define the key.
+    """
     tex = PAPER.read_text(encoding="utf-8")
-    bib = BIB.read_text(encoding="utf-8")
+    declared = re.findall(r"\\bibliography\{([^}]+)\}", tex)
+    require(
+        len(declared) == 1,
+        f"paper must declare exactly one bibliography, found {declared}",
+    )
+    bib_path = PAPER.parent / f"{declared[0].strip()}.bib"
+    require(
+        bib_path.is_file(),
+        f"declared bibliography is missing: {bib_path}",
+    )
+    bib = bib_path.read_text(encoding="utf-8")
     defined = set(re.findall(r"@\w+\{([^,]+),", bib))
     cited: set[str] = set()
     for match in re.finditer(r"\\cite[a-z]*\{([^}]+)\}", tex):
@@ -454,7 +473,7 @@ def main(argv: list[str] | None = None) -> int:
         require(candidate.is_file(), f"no such paper: {args[0]}")
         PAPER = candidate
 
-    for path in (PAPER, BIB, SNAPSHOT, SUPPLEMENT, AUDIT):
+    for path in (PAPER, SNAPSHOT, SUPPLEMENT, AUDIT):
         require(path.is_file(), f"missing input: {path.relative_to(ROOT)}")
 
     snap = json.loads(SNAPSHOT.read_text(encoding="utf-8"))
