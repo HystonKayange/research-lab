@@ -39,10 +39,10 @@ recollection.
 
 | | |
 |---|---|
-| Who annotated | One native Chichewa speaker. |
-| Compensation and consent | **Not recorded in the repository.** See the authorship assessment below. |
+| Who annotated | **The author**, a native Chichewa speaker (owner statement, 2026-12-10; D-0027). No third-party annotator was engaged. |
+| Compensation and consent | **Not applicable.** The annotator is the author, so no third-party labour, compensation, or consent question arises (D-0027). |
 | Instructions | The Level-B adjudication policy is published in the repository. |
-| Agreement | **None.** There is no second annotator and no inter-annotator agreement statistic. This is stated plainly and no proxy is substituted. |
+| Agreement | **None.** There is no second annotator and no inter-annotator agreement statistic. This is stated plainly and no proxy is substituted. Because the annotator designed the instrument, the labels also carry no independence from the analysis they support; the Limitations section says so. |
 | Ethics review | Not sought. The task is linguistic segmentation of published text. |
 
 ## E. AI assistance disclosure
@@ -72,24 +72,26 @@ all reported numbers without retraining a model.
 
 ---
 
-## Authorship and acknowledgment assessment (item 12)
+## Authorship and acknowledgment assessment (item 12) — RESOLVED 2026-12-10
 
 The annotator supplied the original labels for 200 records and made the final
-decisions on 11 adjudicated exceptions. Against common authorship criteria
-— substantial contribution to data acquisition or interpretation, plus approval
-of the submitted version, plus accountability for the work — the first is
-clearly met.
+decisions on 11 adjudicated exceptions. **The repository owner states that they
+performed this annotation themselves** (D-0027).
 
-**This is unresolved and requires the author's decision.** The repository does
-not record whether the annotator:
+Consequences:
 
-1. was offered or declined authorship;
-2. has reviewed and approved the manuscript;
-3. was compensated, and on what terms;
-4. consents to the acknowledgment wording in the current draft.
+1. Authorship offer — not owed. The annotator is the sole author.
+2. Manuscript approval — the author's own.
+3. Compensation — not applicable. No third-party annotator labour was engaged.
+4. Acknowledgment wording — rewritten. The manuscript previously credited "a
+   native Chichewa-speaking annotator" in the third person, which was literally
+   true and implied an annotator independent of the authors. §3, the
+   Limitations, the Ethics statement and the Acknowledgments now state that the
+   annotator is the author and that the instrument's designer and its labeller
+   are the same person. The first three carry into the anonymous review copy.
 
-The manuscript currently names the annotator only as "a native Chichewa-speaking
-annotator" in the acknowledgments. For a project whose central contribution is
-an annotation instrument, acknowledgment-only treatment of the sole annotator
-warrants deliberate justification rather than default. **Resolve before
-submission.**
+The ethics question is closed. The methodological one it replaces — a benchmark
+labelled by the person who designed it, with no second annotator and no
+agreement estimate — is now disclosed in the paper rather than implied away. A
+second, independent annotator remains the highest-value improvement available
+to this project.

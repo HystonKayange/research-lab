@@ -126,8 +126,23 @@ boundary can be present yet unselected. BPE's deterministic merge sequence does
 not expose one. \citet{bostrom2020bpe} report that Unigram aligns more closely
 with morphology than BPE in a pretraining setting, and \citet{richburg2020segmentation}
 find comparable translation quality with better rare-word recall for Unigram on
-Swahili and Turkish. These motivate our comparison without settling it for
+Swahili and Turkish. \citet{stephen2026plausibility} reach the same ordering on ten
+languages through an IBM Model~1 alignment between subwords and UniMorph
+feature bundles. These motivate our comparison without settling it for
 Chichewa.
+
+\paragraph{What a boundary metric measures.}
+A boundary score's components do not behave alike. The
+alignment metric of \citet{stephen2026plausibility}, motivated by the
+inconsistency of gold segmentation across languages, tracks boundary
+\emph{recall} closely -- mean Spearman $0.86$ over ten languages -- while
+correlating weakly or negatively with \emph{precision}.
+\citet{haslett2025tokens} question the yardstick itself: over 41 languages,
+tokens match morpheme surface forms in only $21$--$42\%$ of word pairs sharing
+both, and pairs sharing a token but no morpheme stay more similar
+semantically than length-matched controls. Neither examines a Bantu language,
+and neither asks whether a missed boundary was reachable; both argue for
+reporting a boundary score's components rather than its aggregate.
 
 \paragraph{Does morphological alignment pay off downstream?}
 The evidence is mixed, and consistently so. \citet{saleva2021morphology} find no
@@ -136,19 +151,38 @@ settings. \citet{mager2022segmentation} report that better supervised
 segmentation scores can accompany \emph{worse} translation. The evidence is
 genuinely mixed rather than uniformly negative: \citet{hudspeth2026latin} find
 that morphology-guided tokenization \emph{improves} four downstream tasks for
-Latin encoders, with the largest gains out of domain. Our result is a further
-instance of the dissociation side, with the unusual property that the
-intervention changed no benchmark segmentation at all, which lets us say
-precisely what the experiment does \emph{not} test.
+Latin encoders, with the largest gains out of domain. The downstream record is
+also thinner than it looks: the translation results of
+\citet{teklehaymanot2025movoc} were withdrawn in
+\citet{teklehaymanot2026movoccorrected}, which states that whether
+morphology-aware tokenization improves translation for those languages remains
+open.
+
+Our experiment is \emph{not} a further instance of that dissociation, and we do
+not report it as one. Those studies changed segmentation and then measured the
+downstream effect; our intervention left all 162 development segmentations
+unchanged at its registered weight (\S\ref{sec:lm}), so the antecedent never
+obtained. What we report is an inert intervention whose downstream difference
+was indistinguishable from seed noise: evidence about that intervention and
+about the resolution three seeds afford, and no evidence either way on what a
+\emph{successful} morphology intervention would do.
 
 \paragraph{Interventions on the tokenizer.}
 Approaches differ in where they intervene. MorphBPE \citep{asgari2026morphbpe}
 constrains merges during tokenizer training, leaving inference unchanged;
-MoVoC \citep{teklehaymanot2025movoc} builds a morpheme-aware vocabulary for
-Ge'ez-script languages and reports improved morpheme-boundary scores on
-held-out words for most of the languages it evaluates.\footnote{We cite MoVoC only for its vocabulary construction and
-intrinsic results. The machine-translation results of the published version
-have been withdrawn by its authors, so we do not rely on them.}
+MoVoC \citep{teklehaymanot2025movoc,teklehaymanot2026movoccorrected} builds a
+morpheme-aware vocabulary for Ge'ez-script languages, attaining in its
+corrected version the highest MorphScore in three of four languages and the
+highest boundary precision in two of four, by small in-language
+margins.\footnote{Every MoVoC number here is from the corrected version, which
+rescores on words held out from the morpheme resource constraining the
+tokenizer, reports values far below the published ones (boundary precision
+$0.24$--$0.56$ against $73.9$--$88.3$), and withdraws the translation table. We
+use neither the withdrawn extrinsic nor the superseded intrinsic results.} Its word-level analysis bears on ours: the authors
+find that the boundary constraint does not reliably yield morpheme-aligned
+units for individual words and is visible only in aggregate, because the
+constraint acts during vocabulary construction while encoding applies the
+learned merges without morphological information.
 \citet{hudspeth2026latin} condition segmentation on context for Latin encoders;
 \citet{meyer2022nguni}
 learn segmentation jointly with the language model for four Nguni languages,
@@ -160,13 +194,37 @@ objective, or the analyzer. We make no novelty claim for log-linear reranking;
 the narrowness is what makes the negative result interpretable.
 
 \paragraph{Chichewa.}
-We take the verbal template and the status of verbal extensions from the
-Chichewa descriptive literature, principally \citet{mchombo2004chichewa}, whose
-chapters on verb-stem morphology and argument-structure-reducing suffixes cover
-the stem material our rubric splits. Noun-class prefixes and deverbal
-nominalisation follow \citet{msaka2024nounclass}. Our annotation policy is conservative by
-construction: where the literature is divided, the instrument keeps the larger
-unit.
+The earliest computational work we have found on the language is
+\citet{munro2010subword}, who classify Chichewa clinic SMS messages and build a
+morphological parser as context-free grammars over the affix inventory in
+\citet{mchombo2004chichewa} -- the same descriptive source our rubric uses.
+One finding bears directly on ours. Their unsupervised segmenter ran at an
+estimated $90$--$95\%$ recall against $40$--$50\%$ precision, and they conclude
+that for a downstream classifier recall should be weighted above precision: a
+spurious cut can be undone by a model that re-sequences tokens, whereas a
+missed boundary leaves two morphemes fused. Unigram's profile on our instrument
+is the opposite one, precision $0.80$ against recall $0.45$ -- the direction
+they identify as unrecoverable.
+
+We take the verbal template and the status of verbal extensions from
+\citet{mchombo2004chichewa}, whose chapters on verb-stem morphology and
+argument-structure-reducing suffixes cover the stem material our rubric splits,
+and noun-class prefixes and deverbal nominalisation from
+\citet{msaka2024nounclass}. Neither work addresses subword tokenization and
+neither endorses the Level~B policy: they are sources for the morphological
+facts the rubric relies on, while its granularity choices and the 11
+adjudicated exceptions are the author's. Where the literature is divided, the
+instrument keeps the larger unit.
+
+\paragraph{Where this paper sits.}
+The intrinsic evaluations above -- boundary F1, MorphScore, and the alignment
+score of \citet{stephen2026plausibility} -- all score the single segmentation a
+tokenizer emits. We instead put three questions to one frozen model separately:
+whether a gold boundary is reachable anywhere in the scored candidate list, and
+at what enumeration depth; whether any single candidate carries the complete
+gold analysis exactly; and whether a reachable boundary is selected. The three
+answers diverge, and an aggregate score reports their sum. We claim no
+tokenizer, metric or algorithm, and no priority for any component.
 
 \section{Data and annotation instrument}
 \label{sec:data}
@@ -199,10 +257,12 @@ number below is identifiable rather than merely named.\footnote{SHA-256 withheld
 table in this paper is checked against frozen result files by a script in the
 accompanying code release, which reads no corpus, holdout, or test data. The release is withheld during review and will be cited on acceptance.}
 
-This is a \emph{single-annotator development instrument}. One native
-Chichewa-speaking annotator supplied the original labels. We do not report
-human--human agreement, and the record does not establish an independent
-reannotation of all 133 policy revisions. The sample was selected for
+This is a \emph{single-annotator development instrument}, and the annotator is
+the author -- a native Chichewa speaker -- who supplied the original labels and
+resolved the 11 adjudicated exceptions. There is therefore no independence
+between the party that designed the instrument and the party that labelled it.
+We do not report human--human agreement, and the record does not establish an
+independent reannotation of all 133 policy revisions. The sample was selected for
 diagnostic morphology review -- strata included tokenizer disagreement and
 apparent morphological complexity -- so its scores do not estimate accuracy on
 running text. Tokenizer outputs were not used to write the gold.
@@ -634,10 +694,15 @@ negative result under the locks that were fixed before it was obtained.
 
 \section*{Limitations}
 
-The instrument has \textbf{one annotator}, 162 diagnostically selected items,
-and a Bible-heavy domain mix. There is no human--human agreement estimate, so
-we cannot separate annotator idiosyncrasy from language fact. Scores do not
-estimate accuracy on running Chichewa text.
+The instrument has \textbf{one annotator, who is the author}, 162
+diagnostically selected items, and a Bible-heavy domain mix. There is no
+human--human agreement estimate, so we cannot separate annotator idiosyncrasy
+from language fact, and because the annotator designed the instrument the
+labels carry no independence from the analysis they support. Tokenizer outputs
+were not consulted in writing the gold (\S\ref{sec:data}), which excludes the
+most direct contamination but not the general concern; a second, independent
+annotator is the single most valuable addition this benchmark could receive.
+Scores do not estimate accuracy on running Chichewa text.
 
 All morphology numbers are \textbf{development} evidence. The morphology
 holdout was never opened, so nothing here is confirmatory.
@@ -683,8 +748,10 @@ evaluated'' is the accurate claim rather than ``never read''.
 \section*{Ethics statement}
 
 Chichewa is a low-resource language whose speakers are under-served by language
-technology. The annotation was performed by a native speaker and credited; the
-project does not present computational assistance as a second human annotator.
+technology. The annotation was performed by the author, a native speaker, so no
+third-party annotator labour was engaged and no compensation or consent
+question arises; the project does not present computational assistance as a
+second human annotator.
 Source texts are religious and encyclopedic material whose domain skew is
 documented rather than hidden, and the resulting instrument should not be
 treated as representative of contemporary spoken Chichewa. We release negative
