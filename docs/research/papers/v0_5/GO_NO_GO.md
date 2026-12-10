@@ -1,5 +1,14 @@
 # Final submission audit — GO / NO-GO
 
+> **Superseded 2026-12-10 by `SUBMITTED.md`.** This audit describes a
+> pre-submission state: a 7-content-page, 9-page build with a 14-entry
+> bibliography, audited across 7 identifying-string probes. The paper that was
+> actually submitted has 8 content pages, 10 pages, 18 references and was
+> probed 9 ways. The figures below are kept as the record of that earlier pass
+> and are deliberately not restated. The "URGENT" OpenReview-profile section and
+> the four author decisions below are all resolved; see `SUBMITTED.md` and
+> `BLOCKERS.md`.
+
 Target: AfricaNLP 2027 @ EACL 2027. Deadline **15 December 2026, Anywhere on Earth**.
 
 ## Verdict: **GO**, conditional on four author decisions

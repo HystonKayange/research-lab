@@ -1,5 +1,9 @@
 # OpenReview submission — exact field values
 
+> **Used.** The paper was submitted on 2026-12-10 from the values below. What
+> was actually sent, and what this repository does not record about the
+> submission, is in `SUBMITTED.md`.
+
 Venue facts below were read from the **live OpenReview API** on 2026-12-10,
 not from the CFP text. They supersede the "not confirmed" items in
 `BLOCKERS.md` §3.

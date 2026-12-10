@@ -686,6 +686,24 @@ The first three carry into the anonymous review copy, so reviewers see the discl
 - **approval status:** pending_owner_approval
 - **changes_registered_eval_protocol:** no (claim wording, bibliographic metadata, and the placement of a required disclosure)
 
+## D-0030 — Submitted to AfricaNLP 2027, and what the repository records about the submitted artifact
+
+- **date:** 2026-12-10
+- **status:** The repository owner submitted the paper on 2026-12-10 and reported the submission. This entry registers no research change; it records the identity of the artifact that left the repository, so that it can be compared with the repository later without relying on memory. Full detail in `docs/research/papers/v0_5/SUBMITTED.md`.
+
+**What was submitted.** `AfricaNLP2027_submission.pdf`, 264,011 bytes, SHA-256 `6cdf0472c905df26108b654246671e7d725543aeee995be853f3ef56848cbc6d`, to the AfricaNLP 2027 workshop at EACL 2027 (`eacl.org/EACL/2027/Workshop/AfricaNLP`). The file is byte-identical to `docs/research/papers/v0_5/anonymous/unigram_undersegments_chichewa_v0_5_anon.pdf` as built from commit `9ca55d6`, so the submitted paper is exactly the v0.5 source after the D-0029 corrections — no later edit and no manual change to the PDF.
+
+**Verified on the submitted file, not on a rebuild.** 10 pages; 8 content pages of the permitted 4--8, with `Limitations` beginning on page 8 and Limitations, Ethics statement and References therefore excluded from the count; A4; Title, Author, Subject and Keywords metadata all empty; the author block renders "Anonymous ACL submission"; no Acknowledgments section; Limitations, the Ethics statement and the AI-assistance declaration all present; zero hits for the author's name, surname or the benchmark SHA-256 in the text layer.
+
+**Repository state at the moment of submission.** `main` was at `4b3245e`, which carries the *pre-correction* anonymous build (blob `98d6e7e`). The submitted build exists only on branch `paper-v0-5-final-corrections` (`9ca55d6`, PR #5), unmerged. Until that branch merges, the default branch does not reproduce the submitted paper, which is a defect in the record rather than in the submission. An attempt to merge PR #5 was refused by the assistant's permission layer and is left for the owner.
+
+- **deadline, re-read today:** The live Submission invitation still carries `duedate` 2026-12-16 12:00 UTC and `expdate` 12:30 UTC. The announced extension to 17 December is still not in the form.
+- **still open, and still actionable:** The owner's read-through of §2 Related work, the Discussion and the Ethics statement has not happened. While the Submission invitation is open an author can normally replace the PDF on the submission, so a disagreement with the drafted wording can still be corrected in the submitted file for roughly six more days; after expiry any change depends on the chairs or on a camera-ready stage. The three diagnostics (BPE reconstruction, n-best depth, joint realizability) still have no decision-log entries.
+- **not recorded in the repository:** The OpenReview submission number and URL, the exact submission timestamp, which `submission_type` radio was selected (the registered decision is `Paper (4-8 pages), non-archival`, D-0027), and whether the title, abstract and keywords were entered as given in `OPENREVIEW_SUBMISSION_FIELDS.md`. Only the submitter holds these.
+- **preservation:** No experimental result, registered criterion, scorer, gold label, annotation policy, table value or reported metric changed. No tokenizer, model or evaluation was run. The morphology holdout and the LM test split were not opened.
+- **approval status:** pending_owner_approval
+- **changes_registered_eval_protocol:** no (a record of an event, not a change to the protocol)
+
 ## Template for new entries
 
 ```markdown
