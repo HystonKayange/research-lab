@@ -99,3 +99,6 @@ data/tokenizers/**/statbound_unigram_v1/*.tmp
 # Optional local experiment dumps
 outputs/
 artifacts/local/
+
+# Local Claude Code permission grants (machine-specific; not part of the record)
+.claude/settings.local.json
