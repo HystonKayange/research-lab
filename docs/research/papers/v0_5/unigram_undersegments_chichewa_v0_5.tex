@@ -84,7 +84,8 @@ toward the annotation improve language modelling at all?
 These are different failures with different remedies. A boundary absent from
 every candidate is a vocabulary problem. A boundary present but unselected is a
 scoring problem. The two call for different interventions, and an aggregate F1
-reports their sum.
+identifies neither: as a harmonic mean of precision and recall it maps both
+failures onto one scalar, and distinct mixtures of them yield the same value.
 
 \paragraph{Contributions.}
 \begin{itemize}
@@ -174,7 +175,8 @@ highest boundary precision in two of four, by small in-language
 margins.\footnote{Every MoVoC number here is from the corrected version, which
 rescores on words held out from the morpheme resource constraining the
 tokenizer, reports values far below the published ones (boundary precision
-$0.24$--$0.56$ against $73.9$--$88.3$), and withdraws the translation table. We
+$0.24$--$0.56$ against a published $0.74$--$0.88$, which that version states on
+a percentage scale), and withdraws the translation table. We
 use neither the withdrawn extrinsic nor the superseded intrinsic results.} Its word-level analysis bears on ours: the authors
 find that the boundary constraint does not reliably yield morpheme-aligned
 units for individual words and is visible only in aggregate, because the
@@ -197,11 +199,18 @@ morphological parser as context-free grammars over the affix inventory in
 \citet{mchombo2004chichewa} -- the same descriptive source our rubric uses.
 One finding bears directly on ours. Their unsupervised segmenter ran at an
 estimated $90$--$95\%$ recall against $40$--$50\%$ precision, and they conclude
-that for a downstream classifier recall should be weighted above precision: a
-spurious cut can be undone by a model that re-sequences tokens, whereas a
-missed boundary leaves two morphemes fused. Unigram's profile on our instrument
-is the opposite one, precision $0.80$ against recall $0.45$ -- the direction
-they identify as unrecoverable.
+that recall should be weighted above precision for an unsupervised
+morphological model feeding a supervised classifier: a spurious cut can be
+undone by a model that re-sequences the resulting tokens, whereas a missed
+boundary leaves two morphemes inside one token. Unigram's profile on our
+instrument is the opposite one, precision $0.80$ against recall $0.45$. Their
+asymmetry concerns \emph{explicit segmentation}, though, and does not transfer
+unchanged to language modelling: a subword model can learn the distribution of
+a fused multi-morpheme token without ever decomposing it, so a missed boundary
+withholds the explicit unit rather than the information, at the cost of the
+parameter sharing a shared morpheme would permit across words. We read their
+result as a reason to report recall and precision separately, not as evidence
+that our recall figure is by itself fatal downstream.
 
 We take the verbal template and the status of verbal extensions from
 \citet{mchombo2004chichewa}, whose chapters on verb-stem morphology and
@@ -220,7 +229,8 @@ tokenizer emits. We instead put three questions to one frozen model separately:
 whether a gold boundary is reachable anywhere in the scored candidate list, and
 at what enumeration depth; whether any single candidate carries the complete
 gold analysis exactly; and whether a reachable boundary is selected. The three
-answers diverge, and an aggregate score reports their sum. We claim no
+answers diverge, and no single boundary score recovers them, because F1 does
+not decompose into an availability term and a selection term. We claim no
 tokenizer, metric or algorithm, and no priority for any component.
 
 \section{Data and annotation instrument}
@@ -755,13 +765,20 @@ documented rather than hidden, and the resulting instrument should not be
 treated as representative of contemporary spoken Chichewa. We release negative
 results so that effort is not silently duplicated.
 
+\paragraph{AI assistance.}
+Declared in this section so that it is visible under anonymous review.
+Computational assistants supported literature search,
+analysis and verification code, and manuscript drafting and editing, under the
+author's direction. Two archived AI-assisted linguistic reviews informed the
+granularity of the annotation policy before it was frozen. No assistant
+produced a benchmark label, none is counted as a second annotator, no model is
+listed as an author, and the author is responsible for every claim.
+
 \section*{Acknowledgments}
 
 The development annotations and the final adjudicated exceptions were produced
 by the author, a native Chichewa speaker; no third-party annotator was
-engaged. Computational assistants supported
-research, coding, and editorial checks; they are not counted as independent
-human annotators. The author is responsible for all scientific claims.
+engaged. AI assistance is declared in the Ethics statement.
 
 
 \bibliography{references_v0_5}

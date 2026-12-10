@@ -13,6 +13,12 @@ not from the CFP text. They supersede the "not confirmed" items in
 | Submissions opened | 2026-11-17 00:00 UTC — **open now** | invitation `cdate` |
 | Due | **2026-12-16 12:00 UTC** = 2026-12-16 21:00 KST | invitation `duedate` |
 | Hard expiry | 2026-12-16 12:30 UTC = 21:30 KST (30 min grace) | invitation `expdate` |
+
+> **The announced extension to 17 December is not in the form.** Re-read on
+> 2026-12-10: the Submission invitation still closes 2026-12-16 12:30 UTC. Until
+> the chairs update it, the form shuts on the **16th** regardless of the
+> announcement. Treat 16 Dec 21:00 KST as operative; re-read the invitation
+> before relying on the extra day.
 | Contact | `africanlp-2027@googlegroups.com` | group metadata |
 | License (only option) | CC BY 4.0 | invitation |
 | PDF size cap | 50 MB (ours: 247 KB) | invitation |
@@ -52,12 +58,12 @@ Agglutinative Bantu languages are often assumed to benefit from morphologically 
 ```
 
 5. **pdf** — upload `C:\Users\CYAI\Downloads\AfricaNLP2027_submission.pdf`.
-   SHA-256 begins `0cf2b170fa74f512`; byte-identical to
+   SHA-256 begins `6cdf0472c905df26`; byte-identical to
    `docs/research/papers/v0_5/anonymous/unigram_undersegments_chichewa_v0_5_anon.pdf`.
-   Rebuilt 2026-12-10 with the D-0027 annotator correction and the D-0028
-   related-work revision. The earlier `7d26cd6fa3f4dbc8` and `73e20405c8d62af9`
-   builds are superseded and must not be submitted. Now **8 content pages** of
-   the 4--8 allowed, up from 7.
+   Final build, 2026-12-10, after D-0027 (annotator), D-0028 (related work) and
+   D-0029 (final corrections). Every earlier build — `7d26cd6fa3f4dbc8`,
+   `73e20405c8d62af9`, `0cf2b170fa74f512` — is superseded and must not be
+   submitted. **8 content pages** of the 4--8 allowed.
    Do **not** upload `unigram_undersegments_chichewa_v0_5.pdf` — that is the
    named author copy.
 
