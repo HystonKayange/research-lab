@@ -27,6 +27,11 @@ findings are characterised. §2 changed materially across v0.4 and v0.5, and all
 three sections changed again in the final corrections pass (D-0029), the Ethics
 statement most of all: it now carries the AI-assistance declaration.
 
+**The read-through is prepared.** `AUTHOR_READ_THROUGH_v0_5.md` lists all
+thirteen judgments drafted on your behalf, quoted from the submitted PDF with
+the page, the evidence behind each and what changes if you disagree. Reading it
+is the whole of this blocker.
+
 ## 3. Venue facts — CONFIRMED 2026-12-10, no longer a blocker
 
 Read from the live OpenReview API, not the CFP text. Full detail and
